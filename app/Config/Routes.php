@@ -14,6 +14,7 @@ $routes->get('/homepage', 'Home::homepage');
 /*
  * Rute Autentikasi
  */
+
 $routes->get('/login', 'Login::index');
 $routes->post('/login/auth', 'Login::auth');
 $routes->get('/login/switch/(:segment)', 'Login::switchLanguage/$1');

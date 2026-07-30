@@ -1,4 +1,5 @@
-/* =========================================================
+/* STREAMING_CHUNK:Defining root variables and theme palette... /
+/ =========================================================
 AM2 Vapestore & Relaxing Place - Dark Gold Theme CSS
 ========================================================= */
 
@@ -17,7 +18,8 @@ AM2 Vapestore & Relaxing Place - Dark Gold Theme CSS
 --am2-border: #2C2C2E;
 }
 
-/* 1. Global Reset & Base */
+/* STREAMING_CHUNK:Styling global reset and layout elements... /
+/ 1. Global Reset & Base */
 body {
 background-color: var(--am2-bg-dark) !important;
 color: var(--am2-text-light) !important;
@@ -46,7 +48,8 @@ border-top: 1px solid var(--am2-border) !important;
 font-size: 0.875rem;
 }
 
-/* 3. Cards & Panels */
+/* STREAMING_CHUNK:Styling cards and panels... /
+/ 3. Cards & Panels */
 .card {
 background-color: var(--am2-bg-card) !important;
 border: 1px solid var(--am2-border) !important;
@@ -67,7 +70,8 @@ border-top: 1px solid var(--am2-border) !important;
 background-color: transparent !important;
 }
 
-/* 4. Sidebar Styles */
+/* STREAMING_CHUNK:Styling navigation and sidebar... /
+/ 4. Sidebar Styles */
 .main-sidebar, .sidebar {
 background-color: var(--am2-bg-sidebar) !important;
 border-right: 1px solid var(--am2-border) !important;
@@ -112,7 +116,8 @@ border-bottom: 1px solid var(--am2-border) !important;
 color: var(--am2-text-light) !important;
 }
 
-/* 6. Buttons */
+/* STREAMING_CHUNK:Styling buttons and form controls... /
+/ 6. Buttons */
 .btn-primary, .btn-gold {
 background-color: var(--am2-gold) !important;
 border-color: var(--am2-gold) !important;
@@ -158,7 +163,8 @@ color: var(--am2-text-light) !important;
 color: var(--am2-text-muted) !important;
 }
 
-/* 8. Tables */
+/* STREAMING_CHUNK:Styling tables and custom scrollbars... /
+/ 8. Tables */
 .table {
 color: var(--am2-text-light) !important;
 }
