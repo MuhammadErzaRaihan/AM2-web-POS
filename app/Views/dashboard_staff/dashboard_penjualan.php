@@ -1,25 +1,92 @@
 <?= $this->extend('layout/template') ?>
 
-<?= $this->section('head') ?>
-<style>
-    
-    .chart-container {
-        position: relative;
-        height: 350px;
-        width: 100%;
-    }
+<?= $this->section('content') ?>
 
-    
-    .badge-warning {
-        background-color: #f6c23e;
-        color: #fff;
-    }
+<!-- Welcome Card (Ganti class shadow ke shadow-sm, text-gray-700 ke text-secondary) -->
+<div class="card shadow-sm mb-4 border-start border-success border-5">
+    <div class="card-body p-3">
+        <div class="d-flex align-items-center">
+            <i class="fas fa-user-circle fa-3x me-3 text-success"></i>
+            <div>
+                <h4 class="h5 mb-0 fw-bold text-success">Selamat Datang, <?= esc(session()->get('username')) ?>!</h4>
+                <p class="mb-0 text-secondary">Ini adalah ringkasan pekerjaan Anda hari ini.</p>
+            </div>
+        </div>
+    </div>
+</div>
 
-    .badge-success {
-        background-color: #1cc88a;
-        color: #fff;
-    }
-</style>
+<!-- Chart Cards -->
+<div class="card shadow-sm mb-4">
+    <div class="card-header bg-transparent py-3">
+        <h6 class="m-0 fw-bold text-success"><i class="fas fa-chart-bar me-2"></i>Ringkasan Hari Ini</h6>
+    </div>
+    <div class="card-body">
+        <div class="chart-container" style="position: relative; height: 350px;">
+            <canvas id="summaryChart"></canvas>
+        </div>
+    </div>
+</div>
+
+<div class="card shadow-sm mb-4">
+    <div class="card-header bg-transparent py-3">
+        <h6 class="m-0 fw-bold text-success"><i class="fas fa-chart-line me-2"></i>Grafik Omzet 7 Hari Terakhir</h6>
+    </div>
+    <div class="card-body">
+        <div class="chart-container" style="position: relative; height: 350px;">
+            <canvas id="omzetChart"></canvas>
+        </div>
+    </div>
+</div>
+
+<!-- Table Section -->
+<div class="card shadow-sm mb-4">
+    <div class="card-header bg-transparent py-3">
+        <h6 class="m-0 fw-bold text-success"><i class="fas fa-history me-2"></i>Transaksi Terakhir Anda</h6>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover table-striped table-sm">
+                <thead class="table-light">
+                    <tr>
+                        <th>ID</th>
+                        <th>Pelanggan</th>
+                        <th>Total</th>
+                        <th>Status</th>
+                        <th>Tanggal</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <?php if (empty($transaksi_terakhir)) : ?>
+                        <tr>
+                            <td colspan="5" class="text-center text-muted py-3">Belum ada transaksi hari ini.</td>
+                        </tr>
+                    <?php else : ?>
+                        <?php foreach ($transaksi_terakhir as $trx) : ?>
+                            <tr>
+                                <td class="fw-bold">#<?= $trx['id_penjualan']; ?></td>
+                                <td><?= esc($trx['nama_pelanggan'] ?? 'N/A'); ?></td>
+                                <td>Rp <?= number_format($trx['total'], 0, ',', '.'); ?></td>
+                                <td>
+                                    <?php
+                                    $status_class = ($trx['status_pembayaran'] == 'Lunas') ? 'bg-success' : 'bg-warning text-dark';
+                                    echo '<span class="badge ' . $status_class . '">' . $trx['status_pembayaran'] . '</span>';
+                                    ?>
+                                </td>
+                                <td class="text-secondary"><small><?= date('d M Y', strtotime($trx['tanggal'])); ?></small></td>
+                            </tr>
+                        <?php endforeach; ?>
+                    <?php endif; ?>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<?= $this->endSection() ?>
+
+<?= $this->section('scripts') ?>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<!-- (Script chart Anda tetap sama, pastikan saja chart.js terload dengan baik) -->
 <?= $this->endSection() ?>
 
 <?= $this->section('content') ?>

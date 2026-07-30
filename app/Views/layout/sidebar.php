@@ -4,7 +4,7 @@
  * Mendukung Role: owner, kasir, penjualan, inventaris, gudang, keuangan
  */
 $session = session();
-$userRole = strtolower($session->get('role') ?? 'owner'); // Fallback default
+$userRole = strtolower($session->get('role') ?? 'owner');
 $userName = $session->get('nama') ?? $session->get('username') ?? 'User AM2';
 $userAvatar = $session->get('foto') ? base_url('uploads/users/' . $session->get('foto')) : null;
 
@@ -76,69 +76,37 @@ $dashboardUrl = ($userRole === 'owner') ? base_url('owner/dashboard') : base_url
         <nav class="mt-2">
             <ul class="nav nav-pills nav-sidebar flex-column gap-1" data-widget="treeview" role="menu" data-accordion="false">
                 
-                <!-- ================= 1. MENU DASHBOARD (UTAMA) ================= -->
                 <li class="nav-item">
-                    <a href="<?= $dashboardUrl; ?>" class="nav-link <?= (strpos($currentUri, 'dashboard') !== false || $currentUri === 'owner' || $currentUri === 'karyawan' || $currentUri === '') ? 'active' : ''; ?>">
+                    <a href="<?= $dashboardUrl; ?>" class="nav-link <?= (strpos($currentUri, 'dashboard') !== false) ? 'active' : ''; ?>">
                         <i class="nav-icon fas fa-tachometer-alt text-gold"></i>
                         <p>Dashboard</p>
                     </a>
                 </li>
 
-                <!-- ================= 2. HAK AKSES OWNER ================= -->
                 <?php if ($userRole === 'owner'): ?>
-                    <li class="nav-header text-uppercase text-muted fw-bold small px-3 mt-3 mb-1" style="font-size: 0.7rem; letter-spacing: 1px;">
-                        KONTROL EXECUTIVE OWNER
-                    </li>
-
+                    <li class="nav-header text-uppercase text-muted fw-bold small px-3 mt-3 mb-1" style="font-size: 0.7rem; letter-spacing: 1px;">KONTROL EXECUTIVE</li>
                     <li class="nav-item">
                         <a href="<?= base_url('owner/manajemen_produk'); ?>" class="nav-link <?= (strpos($currentUri, 'owner/manajemen_produk') !== false) ? 'active' : ''; ?>">
                             <i class="nav-icon fas fa-boxes text-info"></i>
                             <p>Manajemen Produk</p>
                         </a>
                     </li>
-
                     <li class="nav-item">
                         <a href="<?= base_url('owner/restok'); ?>" class="nav-link <?= (strpos($currentUri, 'owner/restok') !== false) ? 'active' : ''; ?>">
                             <i class="nav-icon fas fa-clipboard-check text-warning"></i>
-                            <p>
-                                Approval Restok PO
-                                <?php if (isset($pendingRestokCount) && $pendingRestokCount > 0): ?>
-                                    <span class="badge bg-danger ms-auto"><?= $pendingRestokCount; ?></span>
-                                <?php endif; ?>
-                            </p>
-                        </a>
-                    </li>
-
-                    <li class="nav-item">
-                        <a href="<?= base_url('owner/laporan_penjualan'); ?>" class="nav-link <?= (strpos($currentUri, 'owner/laporan_penjualan') !== false) ? 'active' : ''; ?>">
-                            <i class="nav-icon fas fa-chart-line text-gold"></i>
-                            <p>Laporan Penjualan</p>
-                        </a>
-                    </li>
-
-                    <li class="nav-item">
-                        <a href="<?= base_url('owner/laporan_keuangan'); ?>" class="nav-link <?= (strpos($currentUri, 'owner/laporan_keuangan') !== false) ? 'active' : ''; ?>">
-                            <i class="nav-icon fas fa-wallet text-success"></i>
-                            <p>Laporan Keuangan</p>
+                            <p>Approval Restok PO</p>
                         </a>
                     </li>
                 <?php endif; ?>
 
-                <!-- ================= 3. HAK AKSES KASIR / PENJUALAN ================= -->
                 <?php if ($userRole === 'kasir' || $userRole === 'penjualan' || $userRole === 'owner'): ?>
-                    <?php if ($userRole !== 'owner'): ?>
-                        <li class="nav-header text-uppercase text-muted fw-bold small px-3 mt-3 mb-1" style="font-size: 0.7rem; letter-spacing: 1px;">
-                            MENU KASIR & PENJUALAN
-                        </li>
-                    <?php endif; ?>
-
+                    <li class="nav-header text-uppercase text-muted fw-bold small px-3 mt-3 mb-1" style="font-size: 0.7rem; letter-spacing: 1px;">MENU KASIR</li>
                     <li class="nav-item">
-                        <a href="<?= base_url('karyawan/input_penjualan'); ?>" class="nav-link <?= (strpos($currentUri, 'karyawan/input_penjualan') !== false || strpos($currentUri, 'karyawan/penjualan') !== false) ? 'active' : ''; ?>">
+                        <a href="<?= base_url('karyawan/penjualan'); ?>" class="nav-link <?= (strpos($currentUri, 'karyawan/penjualan') !== false) ? 'active' : ''; ?>">
                             <i class="nav-icon fas fa-calculator text-gold"></i>
                             <p>Input Transaksi POS</p>
                         </a>
                     </li>
-
                     <li class="nav-item">
                         <a href="<?= base_url('karyawan/riwayat_penjualan'); ?>" class="nav-link <?= (strpos($currentUri, 'karyawan/riwayat_penjualan') !== false) ? 'active' : ''; ?>">
                             <i class="nav-icon fas fa-history text-info"></i>
@@ -147,78 +115,23 @@ $dashboardUrl = ($userRole === 'owner') ? base_url('owner/dashboard') : base_url
                     </li>
                 <?php endif; ?>
 
-                <!-- ================= 4. HAK AKSES STAFF GUDANG / INVENTARIS ================= -->
                 <?php if ($userRole === 'inventaris' || $userRole === 'gudang' || $userRole === 'owner'): ?>
-                    <?php if ($userRole !== 'owner'): ?>
-                        <li class="nav-header text-uppercase text-muted fw-bold small px-3 mt-3 mb-1" style="font-size: 0.7rem; letter-spacing: 1px;">
-                            MANAJEMEN INVENTARIS
-                        </li>
-                    <?php endif; ?>
-
+                    <li class="nav-header text-uppercase text-muted fw-bold small px-3 mt-3 mb-1" style="font-size: 0.7rem; letter-spacing: 1px;">INVENTARIS</li>
                     <li class="nav-item">
-                        <a href="<?= base_url('karyawan/inventaris'); ?>" class="nav-link <?= ($currentUri === 'karyawan/inventaris') ? 'active' : ''; ?>">
+                        <a href="<?= base_url('karyawan/inventaris'); ?>" class="nav-link <?= (strpos($currentUri, 'karyawan/inventaris') !== false) ? 'active' : ''; ?>">
                             <i class="nav-icon fas fa-boxes text-gold"></i>
-                            <p>Stok Produk Vape</p>
-                        </a>
-                    </li>
-
-                    <li class="nav-item">
-                        <a href="<?= base_url('karyawan/inventaris/restok'); ?>" class="nav-link <?= (strpos($currentUri, 'karyawan/inventaris/restok') !== false) ? 'active' : ''; ?>">
-                            <i class="nav-icon fas fa-truck-loading text-warning"></i>
-                            <p>Pengajuan Restok</p>
-                        </a>
-                    </li>
-
-                    <li class="nav-item">
-                        <a href="<?= base_url('karyawan/inventaris/supplier'); ?>" class="nav-link <?= (strpos($currentUri, 'karyawan/inventaris/supplier') !== false) ? 'active' : ''; ?>">
-                            <i class="nav-icon fas fa-building text-info"></i>
-                            <p>Data Supplier</p>
+                            <p>Stok Produk</p>
                         </a>
                     </li>
                 <?php endif; ?>
 
-                <!-- ================= 5. HAK AKSES KEUANGAN ================= -->
-                <?php if ($userRole === 'keuangan' || $userRole === 'owner'): ?>
-                    <?php if ($userRole !== 'owner'): ?>
-                        <li class="nav-header text-uppercase text-muted fw-bold small px-3 mt-3 mb-1" style="font-size: 0.7rem; letter-spacing: 1px;">
-                            MANAJEMEN KEUANGAN
-                        </li>
-                    <?php endif; ?>
-
-                    <li class="nav-item">
-                        <a href="<?= base_url('karyawan/keuangan/pemasukan'); ?>" class="nav-link <?= (strpos($currentUri, 'karyawan/keuangan/pemasukan') !== false) ? 'active' : ''; ?>">
-                            <i class="nav-icon fas fa-arrow-circle-down text-success"></i>
-                            <p>Laporan Pemasukan</p>
-                        </a>
-                    </li>
-
-                    <li class="nav-item">
-                        <a href="<?= base_url('karyawan/keuangan/pengeluaran'); ?>" class="nav-link <?= (strpos($currentUri, 'karyawan/keuangan/pengeluaran') !== false) ? 'active' : ''; ?>">
-                            <i class="nav-icon fas fa-arrow-circle-up text-danger"></i>
-                            <p>Laporan Pengeluaran</p>
-                        </a>
-                    </li>
-
-                    <li class="nav-item">
-                        <a href="<?= base_url('karyawan/keuangan/laporan'); ?>" class="nav-link <?= (strpos($currentUri, 'karyawan/keuangan/laporan') !== false) ? 'active' : ''; ?>">
-                            <i class="nav-icon fas fa-file-invoice-dollar text-gold"></i>
-                            <p>Rekap Laba Rugi</p>
-                        </a>
-                    </li>
-                <?php endif; ?>
-
-                <!-- ================= COMMON FOOTER ACTIONS ================= -->
-                <li class="nav-header text-uppercase text-muted fw-bold small px-3 mt-4 mb-1" style="font-size: 0.7rem; letter-spacing: 1px;">
-                    PENGATURAN AKUN
-                </li>
-
+                <li class="nav-header text-uppercase text-muted fw-bold small px-3 mt-4 mb-1" style="font-size: 0.7rem; letter-spacing: 1px;">PENGATURAN</li>
                 <li class="nav-item">
-                    <a href="<?= base_url('logout'); ?>" class="nav-link text-danger border border-danger border-opacity-25 bg-danger bg-opacity-10 mt-2">
+                    <a href="<?= base_url('logout'); ?>" class="nav-link text-danger border border-danger border-opacity-25 bg-danger bg-opacity-10">
                         <i class="nav-icon fas fa-sign-out-alt text-danger"></i>
                         <p class="fw-bold">Keluar (Logout)</p>
                     </a>
                 </li>
-
             </ul>
         </nav>
     </div>
