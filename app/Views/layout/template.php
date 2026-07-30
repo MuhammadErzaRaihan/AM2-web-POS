@@ -1,165 +1,92 @@
-<!DOCTYPE html>
-<html lang="id">
+<!-- FontAwesome Icons -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
-<head>
-    <meta charset="utf-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-    <meta name="description" content="Dashboard Analitik SADANG THJ">
-    <meta name="author" content="THJ">
+<!-- Google Fonts (Inter) -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap">
 
-    <title><?= $title ?? 'SADANG THJ' ?></title>
+<!-- Framework Stylesheet (Bootstrap 5 atau AdminLTE) -->
+<link rel="stylesheet" href="<?= base_url('css/adminlte.min.css'); ?>">
 
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" rel="stylesheet" type="text/css">
-    <link href="https://fonts.googleapis.com/css?family=Nunito:200,200i,300,300i,400,400i,600,600i,700,700i,800,800i,900,900i" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/startbootstrap-sb-admin-2/4.1.4/css/sb-admin-2.min.css" rel="stylesheet">
+<!-- AM2 Vapestore Custom Theme (Tema Gelap Gold) -->
+<link rel="stylesheet" href="<?= base_url('css/am2-theme.css'); ?>">
 
-    <?php
-    $role = session()->get('role');
-    $userRole = strtolower($role ?? '');
-    
-    if (
-        $userRole == 'penjualan' ||
-        $userRole == 'inventaris' ||
-        $userRole == 'keuangan' ||
-        $userRole == 'pemilik' || 
-        $userRole == 'superadmin'
-    ) : ?>
-        <link href="<?= base_url('css/penjualan.css') ?>" rel="stylesheet">
-    <?php endif; ?>
 
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
+<!-- Navbar / Header Top -->
+<nav class="main-header navbar navbar-expand navbar-dark">
+    <!-- Left navbar links -->
+    <ul class="navbar-nav">
+        <li class="nav-item">
+            <a class="nav-link" data-widget="pushmenu" href="#" role="button"><i class="fas fa-bars"></i></a>
+        </li>
+        <li class="nav-item d-none d-sm-inline-block">
+            <a href="<?= base_url('dashboard'); ?>" class="nav-link">Dashboard</a>
+        </li>
+    </ul>
 
-    <?= $this->renderSection('head') ?>
+    <!-- Right navbar links -->
+    <ul class="navbar-nav ml-auto">
+        <li class="nav-item">
+            <span class="nav-link text-gold font-weight-bold">
+                <i class="fas fa-store mr-1"></i> AM2 Vapestore & Relaxing Place
+            </span>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link text-danger" href="<?= base_url('logout'); ?>" title="Keluar">
+                <i class="fas fa-power-off"></i>
+            </a>
+        </li>
+    </ul>
+</nav>
+<!-- /.navbar -->
 
-    <?php if($userRole === 'superadmin'): ?>
-    <style> /* PERINGATAN UNTUK SUPERADMIN*/
-        body.penjualan-body {
-            border-top: 5px solid #f6c23e;
-        }
-        
-        .btn-danger, .btn-success, .btn-warning, button[type="submit"] {
-            cursor: not-allowed;
-            opacity: 0.8;
-        }
-    </style>
-    <?php endif; ?>
-</head>
-
-<body id="page-top" <?php if (
-                        $userRole == 'penjualan' ||
-                        $userRole == 'inventaris' ||
-                        $userRole == 'keuangan' ||
-                        $userRole == 'superadmin'
-                    ) : ?>class="penjualan-body" <?php endif; ?>>
-
-    <?php if($userRole === 'superadmin'): ?>
-    <div class="bg-warning text-dark text-center py-1 small font-weight-bold" style="position:fixed; top:0; width:100%; z-index:9999;">
-        <i class="fas fa-user-shield mr-1"></i> MODE SUPERADMIN (PENGUJIAN): Anda dapat melihat semua fitur, namun penyimpanan data dinonaktifkan.
-    </div>
-    <div style="margin-top: 25px;"></div> <?php endif; ?>
-
-    <div id="wrapper">
-
-        <?= $this->include('layout/sidebar') ?>
-        <div id="content-wrapper" class="d-flex flex-column">
-
-            <div id="content">
-                <?= $this->include('layout/topbar') ?>
-                <div class="container-fluid">
-                    <?= $this->renderSection('content') ?>
-                </div>
-            </div>
-            
-            <footer class="sticky-footer bg-white">
-                <div class="container my-auto">
-                    <div class="copyright text-center my-auto">
-                        <span>Copyright &copy; UD. SADANG THJ <?= date('Y'); ?></span>
-                    </div>
-                </div>
-            </footer>
-        </div>
-    </div>
-    <a class="scroll-to-top rounded" href="#page-top">
-        <i class="fas fa-angle-up"></i>
+<!-- Main Sidebar Container -->
+<aside class="main-sidebar sidebar-dark-primary elevation-4">
+    <!-- Brand Logo -->
+    <a href="<?= base_url(); ?>" class="brand-link text-center">
+        <i class="fas fa-smoking text-gold mr-2"></i>
+        <span class="brand-text font-weight-bold">AM2 VAPESTORE</span>
     </a>
 
-    <div class="modal fade" id="logoutModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
-        <div class="modal-dialog" role="document">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title" id="exampleModalLabel">Yakin ingin keluar?</h5>
-                    <button class="close" type="button" data-dismiss="modal" aria-label="Close">
-                        <span aria-hidden="true">×</span>
-                    </button>
-                </div>
-                <div class="modal-body">Pilih "Logout" di bawah ini jika Anda siap untuk mengakhiri sesi Anda saat ini.</div>
-                <div class="modal-footer">
-                    <button class="btn btn-secondary" type="button" data-dismiss="modal">Batal</button>
-                    <a class="btn btn-primary" href="<?= base_url('logout'); ?>">Logout</a>
-                </div>
-            </div>
-        </div>
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <!-- Sidebar Menu -->
+        <nav class="mt-3">
+            <ul class="nav nav-pills nav-sidebar flex-column" data-widget="treeview" role="menu">
+                <li class="nav-item">
+                    <a href="<?= base_url('dashboard'); ?>" class="nav-link <?= (uri_string() == 'dashboard' || uri_string() == '') ? 'active' : ''; ?>">
+                        <i class="nav-icon fas fa-tachometer-alt"></i>
+                        <p>Dashboard</p>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="<?= base_url('penjualan'); ?>" class="nav-link <?= (uri_string() == 'penjualan') ? 'active' : ''; ?>">
+                        <i class="nav-icon fas fa-cash-register"></i>
+                        <p>Kasir / Transaksi</p>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="<?= base_url('produk'); ?>" class="nav-link <?= (strpos(uri_string(), 'produk') !== false) ? 'active' : ''; ?>">
+                        <i class="nav-icon fas fa-boxes"></i>
+                        <p>Stok & Produk Vape</p>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="<?= base_url('laporan'); ?>" class="nav-link <?= (strpos(uri_string(), 'laporan') !== false) ? 'active' : ''; ?>">
+                        <i class="nav-icon fas fa-chart-line"></i>
+                        <p>Laporan Penjualan</p>
+                    </a>
+                </li>
+            </ul>
+        </nav>
     </div>
+</aside>
 
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-easing/1.4.1/jquery.easing.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/startbootstrap-sb-admin-2/4.1.4/js/sb-admin-2.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<!-- Content Wrapper. Contains page content -->
+<div class="content-wrapper p-3">
+    <?= $this->renderSection('content'); ?>
+</div>
 
-    <script> /* SUPERADMIN TEST MODE ALERT */
-        $(document).ready(function() {
-            // Flashdata Success
-            <?php if (session()->getFlashdata('success')) : ?>
-                Swal.fire({ icon: 'success', title: 'Berhasil!', text: '<?= session()->getFlashdata('success'); ?>', timer: 2000, showConfirmButton: false });
-            <?php endif; ?>
-
-            // Flashdata Error
-            <?php if (session()->getFlashdata('error')) : ?>
-                Swal.fire({ icon: 'error', title: 'Gagal!', text: '<?= session()->getFlashdata('error'); ?>', showConfirmButton: true });
-            <?php endif; ?>
-
-            <?php if($userRole === 'superadmin'): ?>
-                
-                $('form').on('submit', function(e) {
-                    if ($(this).attr('method') && $(this).attr('method').toUpperCase() === 'POST') {
-                        e.preventDefault();
-                        Swal.fire({
-                            icon: 'info',
-                            title: 'Mode Pengujian',
-                            text: 'Dalam mode Superadmin, aksi simpan data diblokir agar database tetap aman.',
-                            footer: 'Fitur ini berfungsi normal untuk akun karyawan.'
-                        });
-                    }
-                });
-
-                $('a[href*="delete"], .btn-danger').on('click', function(e) {
-                    if($(this).attr('href') && $(this).attr('href').includes('export')) {
-                        return true; 
-                    }
-
-                    if ($(this).attr('href') && $(this).attr('href') !== '#' && !$(this).data('toggle')) {
-                        e.preventDefault();
-                        Swal.fire({
-                            icon: 'warning',
-                            title: 'Akses Dibatasi',
-                            text: 'Anda tidak dapat menghapus data di mode ini.',
-                        });
-                    }
-                });
-
-                $('button[type="submit"]').text(function(i, text) {
-                    return text + ' (Test)';
-                });
-                
-            <?php endif; ?>
-        });
-    </script>
-
-    <?= $this->renderSection('script') ?>
-
-</body>
-</html>
+<!-- Main Footer -->
+<footer class="main-footer text-center">
+    <strong>Copyright &copy; <?= date('Y'); ?> <a href="#" class="text-gold">AM2 Vapestore & Relaxing Place</a>.</strong> All rights reserved.
+</footer>

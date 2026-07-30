@@ -1,350 +1,543 @@
-<?= $this->extend('layout/template'); ?> 
+<?= $this->extend('layout/template'); ?>
 
 <?= $this->section('content'); ?>
-<div class="container-fluid">
 
-    <!-- Judul Halaman -->
-    <div class="d-sm-flex align-items-center justify-content-between mb-4">
-        <h1 class="h3 mb-0 text-gray-800">Dashboard Owner</h1>
-        <div class="d-none d-sm-inline-block">
-            <span class="text-muted small">Periode: <?= date('F Y'); ?></span>
+<div class="container-fluid py-2">
+    <!-- Top Header Banner -->
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3">
+        <div>
+            <h3 class="font-weight-bold text-gold mb-1">
+                <i class="fas fa-chart-line me-2"></i> Dashboard Owner & Kontrol Stok
+            </h3>
+            <p class="text-muted small mb-0">Ringkasan performa penjualan dan pemantauan inventaris AM2 Vapestore real-time.</p>
+        </div>
+        <div class="d-flex gap-2 align-items-center">
+            <span class="badge bg-dark border border-secondary text-gold px-3 py-2 d-flex align-items-center gap-2">
+                <i class="fas fa-calendar-alt"></i> <?= date('d M Y'); ?>
+            </span>
+            <button class="btn btn-gold btn-sm px-3" data-bs-toggle="modal" data-bs-target="#modalTambahProduk">
+                <i class="fas fa-plus me-1"></i> Tambah Produk Baru
+            </button>
+            <button class="btn btn-outline-warning btn-sm px-3" data-bs-toggle="modal" data-bs-target="#modalRestokBarang">
+                <i class="fas fa-boxes me-1"></i> Quick Restok
+            </button>
         </div>
     </div>
 
-    <!-- BARIS 1: KARTU KPI -->
-    <div class="row">
+    <!-- Executive Stat Cards -->
+    <div class="row g-3 mb-4">
+        <!-- Card 1: Total Omset Hari Ini -->
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="card border-0 bg-dark shadow-sm h-100 position-relative overflow-hidden">
+                <div class="card-body p-3">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="text-uppercase small text-muted font-weight-bold">Penjualan Hari Ini</span>
+                        <div class="rounded-circle bg-gold bg-opacity-10 p-2 text-gold">
+                            <i class="fas fa-wallet fa-lg"></i>
+                        </div>
+                    </div>
+                    <h3 class="text-gold font-weight-bold mb-1">Rp 3.850.000</h3>
+                    <small class="text-success fw-semibold"><i class="fas fa-arrow-up me-1"></i>+12.5% dibanding kemarin</small>
+                </div>
+                <div class="position-absolute bottom-0 start-0 end-0 bg-gold" style="height: 3px;"></div>
+            </div>
+        </div>
 
-        <!-- KPI 1: Total Pendapatan -->
-        <div class="col-xl-3 col-md-6 mb-4">
-            <div class="card border-left-success shadow h-100 py-2">
-                <div class="card-body">
-                    <div class="row no-gutters align-items-center">
-                        <div class="col mr-2">
-                            <div class="text-xs font-weight-bold text-success text-uppercase mb-1">
-                                Pendapatan (Bulan Ini)</div>
-                            <div class="h5 mb-0 font-weight-bold text-gray-800">
-                                <?= number_to_currency($totalPendapatan, 'IDR', 'id_ID'); ?>
+        <!-- Card 2: Total Transaksi -->
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="card border-0 bg-dark shadow-sm h-100 position-relative overflow-hidden">
+                <div class="card-body p-3">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="text-uppercase small text-muted font-weight-bold">Total Transaksi</span>
+                        <div class="rounded-circle bg-info bg-opacity-10 p-2 text-info">
+                            <i class="fas fa-shopping-bag fa-lg"></i>
+                        </div>
+                    </div>
+                    <h3 class="text-light font-weight-bold mb-1">28 Struk</h3>
+                    <small class="text-muted">Rata-rata Rp 137.500 / transaksi</small>
+                </div>
+                <div class="position-absolute bottom-0 start-0 end-0 bg-info" style="height: 3px;"></div>
+            </div>
+        </div>
+
+        <!-- Card 3: Total SKU Produk -->
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="card border-0 bg-dark shadow-sm h-100 position-relative overflow-hidden">
+                <div class="card-body p-3">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="text-uppercase small text-muted font-weight-bold">Total Item Produk</span>
+                        <div class="rounded-circle bg-primary bg-opacity-10 p-2 text-primary">
+                            <i class="fas fa-boxes fa-lg"></i>
+                        </div>
+                    </div>
+                    <h3 class="text-light font-weight-bold mb-1">142 SKU</h3>
+                    <small class="text-muted">Freebase, Salt, Pods & Accessories</small>
+                </div>
+                <div class="position-absolute bottom-0 start-0 end-0 bg-primary" style="height: 3px;"></div>
+            </div>
+        </div>
+
+        <!-- Card 4: Alert Stok Menipis -->
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="card border-0 bg-dark shadow-sm h-100 position-relative overflow-hidden">
+                <div class="card-body p-3">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="text-uppercase small text-muted font-weight-bold">Peringatan Stok</span>
+                        <div class="rounded-circle bg-danger bg-opacity-10 p-2 text-danger">
+                            <i class="fas fa-exclamation-triangle fa-lg"></i>
+                        </div>
+                    </div>
+                    <h3 class="text-danger font-weight-bold mb-1">5 Item Menipis</h3>
+                    <small class="text-warning"><i class="fas fa-bell me-1"></i>Perlu restok segera</small>
+                </div>
+                <div class="position-absolute bottom-0 start-0 end-0 bg-danger" style="height: 3px;"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Middle Section: Chart & Top Fast-Moving Items -->
+    <div class="row g-3 mb-4">
+        <!-- Sales Trend Graphic Summary -->
+        <div class="col-lg-8">
+            <div class="card border-0 bg-dark shadow-sm h-100">
+                <div class="card-header bg-transparent d-flex justify-content-between align-items-center py-3 border-secondary">
+                    <h5 class="card-title mb-0 text-gold font-weight-bold">
+                        <i class="fas fa-chart-area me-2"></i> Grafik Omset Penjualan Minggu Ini
+                    </h5>
+                    <div class="btn-group btn-group-sm">
+                        <button type="button" class="btn btn-outline-secondary text-light active">Harian</button>
+                        <button type="button" class="btn btn-outline-secondary text-light">Mingguan</button>
+                        <button type="button" class="btn btn-outline-secondary text-light">Bulanan</button>
+                    </div>
+                </div>
+                <div class="card-body p-3">
+                    <!-- Chart Simulation Bars -->
+                    <div class="d-flex align-items-end justify-content-between pt-4 pb-2 px-2 h-100" style="min-height: 220px;">
+                        <div class="text-center flex-fill">
+                            <div class="bg-gold opacity-50 rounded-top mx-auto" style="height: 110px; width: 35px;"></div>
+                            <small class="text-muted d-block mt-2">Sen</small>
+                            <small class="text-gold font-weight-bold">2.1M</small>
+                        </div>
+                        <div class="text-center flex-fill">
+                            <div class="bg-gold opacity-50 rounded-top mx-auto" style="height: 140px; width: 35px;"></div>
+                            <small class="text-muted d-block mt-2">Sel</small>
+                            <small class="text-gold font-weight-bold">2.8M</small>
+                        </div>
+                        <div class="text-center flex-fill">
+                            <div class="bg-gold opacity-50 rounded-top mx-auto" style="height: 90px; width: 35px;"></div>
+                            <small class="text-muted d-block mt-2">Rab</small>
+                            <small class="text-gold font-weight-bold">1.8M</small>
+                        </div>
+                        <div class="text-center flex-fill">
+                            <div class="bg-gold opacity-50 rounded-top mx-auto" style="height: 160px; width: 35px;"></div>
+                            <small class="text-muted d-block mt-2">Kam</small>
+                            <small class="text-gold font-weight-bold">3.2M</small>
+                        </div>
+                        <div class="text-center flex-fill">
+                            <div class="bg-gold opacity-75 rounded-top mx-auto" style="height: 190px; width: 35px;"></div>
+                            <small class="text-muted d-block mt-2">Jum</small>
+                            <small class="text-gold font-weight-bold">3.8M</small>
+                        </div>
+                        <div class="text-center flex-fill">
+                            <div class="bg-gold rounded-top mx-auto border border-warning" style="height: 230px; width: 35px;"></div>
+                            <small class="text-gold font-weight-bold d-block mt-2">Sab</small>
+                            <small class="text-gold font-weight-bold">4.5M</small>
+                        </div>
+                        <div class="text-center flex-fill">
+                            <div class="bg-secondary opacity-25 rounded-top mx-auto" style="height: 40px; width: 35px;"></div>
+                            <small class="text-muted d-block mt-2">Min</small>
+                            <small class="text-muted">-</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Top Selling Vape Items -->
+        <div class="col-lg-4">
+            <div class="card border-0 bg-dark shadow-sm h-100">
+                <div class="card-header bg-transparent py-3 border-secondary">
+                    <h5 class="card-title mb-0 text-gold font-weight-bold">
+                        <i class="fas fa-fire me-2"></i> Produk Vape Terlaris
+                    </h5>
+                </div>
+                <div class="card-body p-0">
+                    <ul class="list-group list-group-flush bg-transparent">
+                        <li class="list-group-item bg-transparent text-light border-secondary d-flex justify-content-between align-items-center py-3">
+                            <div class="d-flex align-items-center gap-3">
+                                <div class="badge bg-gold text-dark font-weight-bold rounded-circle p-2" style="width: 32px; height: 32px;">1</div>
+                                <div>
+                                    <h6 class="mb-0 text-light font-weight-bold">Oat Drips V1 60ml</h6>
+                                    <small class="text-muted">Liquid Freebase • 3mg</small>
+                                </div>
                             </div>
-                            
-                            <!-- Indikator Growth -->
-                            <div class="mt-2 text-xs font-weight-bold">
-                                <?php if($pendapatanGrowth > 0): ?>
-                                    <span class="text-success">
-                                        <i class="fas fa-arrow-up"></i> <?= number_format($pendapatanGrowth, 1) ?>% 
-                                    </span>
-                                <?php elseif($pendapatanGrowth < 0): ?>
-                                    <span class="text-danger">
-                                        <i class="fas fa-arrow-down"></i> <?= number_format(abs($pendapatanGrowth), 1) ?>% 
-                                    </span>
-                                <?php else: ?>
-                                    <span class="text-muted">
-                                        <i class="fas fa-minus"></i> 0% 
-                                    </span>
-                                <?php endif; ?>
-                                <span class="text-gray-500 ml-1">dari bulan lalu</span>
+                            <span class="badge bg-secondary text-gold">42 Terjual</span>
+                        </li>
+                        <li class="list-group-item bg-transparent text-light border-secondary d-flex justify-content-between align-items-center py-3">
+                            <div class="d-flex align-items-center gap-3">
+                                <div class="badge bg-secondary text-light font-weight-bold rounded-circle p-2" style="width: 32px; height: 32px;">2</div>
+                                <div>
+                                    <h6 class="mb-0 text-light font-weight-bold">XROS 3 Pod Kit</h6>
+                                    <small class="text-muted">Pod System</small>
+                                </div>
                             </div>
-
-                        </div>
-                        <div class="col-auto">
-                            <i class="fas fa-dollar-sign fa-2x text-gray-300"></i>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- KPI 2: Total Pengeluaran -->
-        <div class="col-xl-3 col-md-6 mb-4">
-            <div class="card border-left-danger shadow h-100 py-2">
-                <div class="card-body">
-                    <div class="row no-gutters align-items-center">
-                        <div class="col mr-2">
-                            <div class="text-xs font-weight-bold text-danger text-uppercase mb-1">
-                                Pengeluaran (Bulan Ini)</div>
-                            <div class="h5 mb-0 font-weight-bold text-gray-800">
-                                <?= number_to_currency($totalPengeluaran, 'IDR', 'id_ID'); ?>
+                            <span class="badge bg-secondary text-gold">28 Terjual</span>
+                        </li>
+                        <li class="list-group-item bg-transparent text-light border-secondary d-flex justify-content-between align-items-center py-3">
+                            <div class="d-flex align-items-center gap-3">
+                                <div class="badge bg-secondary text-light font-weight-bold rounded-circle p-2" style="width: 32px; height: 32px;">3</div>
+                                <div>
+                                    <h6 class="mb-0 text-light font-weight-bold">Fruity Salt Mango 30ml</h6>
+                                    <small class="text-muted">Liquid Saltnic • 30mg</small>
+                                </div>
                             </div>
-
-                             <!-- Indikator Growth Pengeluaran -->
-                             <div class="mt-2 text-xs font-weight-bold">
-                                <?php if($pengeluaranGrowth > 0): ?>
-                                    <span class="text-danger"> <!-- Naik = Merah (Negatif utk biaya) -->
-                                        <i class="fas fa-arrow-up"></i> <?= number_format($pengeluaranGrowth, 1) ?>% 
-                                    </span>
-                                <?php elseif($pengeluaranGrowth < 0): ?>
-                                    <span class="text-success"> <!-- Turun = Hijau (Positif utk biaya) -->
-                                        <i class="fas fa-arrow-down"></i> <?= number_format(abs($pengeluaranGrowth), 1) ?>% 
-                                    </span>
-                                <?php else: ?>
-                                    <span class="text-muted">
-                                        <i class="fas fa-minus"></i> 0% 
-                                    </span>
-                                <?php endif; ?>
-                                <span class="text-gray-500 ml-1">dari bulan lalu</span>
+                            <span class="badge bg-secondary text-gold">25 Terjual</span>
+                        </li>
+                        <li class="list-group-item bg-transparent text-light border-0 d-flex justify-content-between align-items-center py-3">
+                            <div class="d-flex align-items-center gap-3">
+                                <div class="badge bg-secondary text-light font-weight-bold rounded-circle p-2" style="width: 32px; height: 32px;">4</div>
+                                <div>
+                                    <h6 class="mb-0 text-light font-weight-bold">OCC Cartridge 0.6 Ohm</h6>
+                                    <small class="text-muted">Coil & Cartridge</small>
+                                </div>
                             </div>
+                            <span class="badge bg-secondary text-gold">19 Terjual</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
 
+    <!-- Main Inventory & Stock Management Table Section -->
+    <div class="card border-0 bg-dark shadow-sm">
+        <div class="card-header bg-transparent border-secondary p-3">
+            <div class="row g-2 align-items-center">
+                <div class="col-md-4">
+                    <h5 class="card-title mb-0 text-gold font-weight-bold">
+                        <i class="fas fa-boxes me-2"></i> Manajemen Stok & Katalog Vape
+                    </h5>
+                </div>
+                <!-- Search & Filter Controls -->
+                <div class="col-md-8">
+                    <div class="d-flex flex-wrap gap-2 justify-content-md-end">
+                        <div class="input-group input-group-sm" style="max-width: 260px;">
+                            <span class="input-group-text bg-secondary border-secondary text-muted">
+                                <i class="fas fa-search"></i>
+                            </span>
+                            <input type="text" id="searchInventory" class="form-control bg-dark border-secondary text-light" placeholder="Cari nama / Kode SKU...">
                         </div>
-                        <div class="col-auto">
-                            <i class="fas fa-arrow-down fa-2x text-gray-300"></i>
-                        </div>
+
+                        <select id="filterCategory" class="form-select form-select-sm bg-dark border-secondary text-light" style="width: auto;">
+                            <option value="all">Semua Kategori</option>
+                            <option value="Liquid Freebase">Liquid Freebase</option>
+                            <option value="Liquid Saltnic">Liquid Saltnic</option>
+                            <option value="Pod Device">Pod / Mod Device</option>
+                            <option value="Coil & Cartridge">Coil & Cartridge</option>
+                            <option value="Kapas & Aksesoris">Kapas & Aksesoris</option>
+                        </select>
+
+                        <select id="filterStockStatus" class="form-select form-select-sm bg-dark border-secondary text-light" style="width: auto;">
+                            <option value="all">Semua Stok</option>
+                            <option value="low">Menipis (&le; 10)</option>
+                            <option value="empty">Habis (0)</option>
+                        </select>
                     </div>
                 </div>
             </div>
         </div>
 
-        <!-- KPI 3: Omzet -->
-        <div class="col-xl-3 col-md-6 mb-4">
-            <div class="card border-left-primary shadow h-100 py-2">
-                <div class="card-body">
-                    <div class="row no-gutters align-items-center">
-                        <div class="col mr-2">
-                            <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
-                                Keuntungan (Bulan Ini)</div>
-                            <div class="h5 mb-0 font-weight-bold text-gray-800">
-                                <?= number_to_currency($keuntunganBersih, 'IDR', 'id_ID'); ?>
+        <!-- Table View -->
+        <div class="table-responsive">
+            <table class="table table-dark table-hover mb-0 align-middle" id="inventoryTable">
+                <thead class="bg-black text-gold border-secondary">
+                    <tr class="small text-uppercase">
+                        <th>SKU</th>
+                        <th>Nama Produk Vape</th>
+                        <th>Kategori</th>
+                        <th>Harga Modal</th>
+                        <th>Harga Jual</th>
+                        <th>Margin</th>
+                        <th class="text-center">Sisa Stok</th>
+                        <th class="text-center">Status</th>
+                        <th class="text-center" style="width: 140px;">Aksi</th>
+                    </tr>
+                </thead>
+                <tbody>
+
+                    <!-- Item 1 -->
+                    <tr data-category="Liquid Freebase" data-stock="18">
+                        <td><code class="text-gold">LQD-FB-001</code></td>
+                        <td>
+                            <strong class="text-light">Oat Drips V1 60ml</strong>
+                            <small class="d-block text-muted">Nicotine: 3mg • Vol: 60ml</small>
+                        </td>
+                        <td><span class="badge bg-secondary text-light">Liquid Freebase</span></td>
+                        <td>Rp 105.000</td>
+                        <td class="text-gold font-weight-bold">Rp 140.000</td>
+                        <td><span class="text-success small">+25%</span></td>
+                        <td class="text-center font-weight-bold">18 pcs</td>
+                        <td class="text-center">
+                            <span class="badge bg-success bg-opacity-25 text-success border border-success">Aman</span>
+                        </td>
+                        <td class="text-center">
+                            <div class="btn-group btn-group-sm">
+                                <button class="btn btn-outline-warning text-gold" title="Quick Restok" onclick="openRestokModal('LQD-FB-001', 'Oat Drips V1 60ml')">
+                                    <i class="fas fa-plus-circle"></i>
+                                </button>
+                                <button class="btn btn-outline-secondary text-light" title="Edit Produk">
+                                    <i class="fas fa-edit"></i>
+                                </button>
                             </div>
-                        </div>
-                        <div class="col-auto">
-                            <i class="fas fa-wallet fa-2x text-gray-300"></i>
-                        </div>
-                    </div>
-                </div>
-            </div>
+                        </td>
+                    </tr>
+
+                    <!-- Item 2 -->
+                    <tr data-category="Liquid Saltnic" data-stock="24">
+                        <td><code class="text-gold">LQD-SL-002</code></td>
+                        <td>
+                            <strong class="text-light">Fruity Salt Mango 30ml</strong>
+                            <small class="d-block text-muted">Nicotine: 30mg • Vol: 30ml</small>
+                        </td>
+                        <td><span class="badge bg-secondary text-light">Liquid Saltnic</span></td>
+                        <td>Rp 80.000</td>
+                        <td class="text-gold font-weight-bold">Rp 110.000</td>
+                        <td><span class="text-success small">+27%</span></td>
+                        <td class="text-center font-weight-bold">24 pcs</td>
+                        <td class="text-center">
+                            <span class="badge bg-success bg-opacity-25 text-success border border-success">Aman</span>
+                        </td>
+                        <td class="text-center">
+                            <div class="btn-group btn-group-sm">
+                                <button class="btn btn-outline-warning text-gold" title="Quick Restok" onclick="openRestokModal('LQD-SL-002', 'Fruity Salt Mango 30ml')">
+                                    <i class="fas fa-plus-circle"></i>
+                                </button>
+                                <button class="btn btn-outline-secondary text-light" title="Edit Produk">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+
+                    <!-- Item 3 (Low Stock Alert) -->
+                    <tr data-category="Pod Device" data-stock="4">
+                        <td><code class="text-gold">DEV-POD-001</code></td>
+                        <td>
+                            <strong class="text-light">XROS 3 Pod Kit Black</strong>
+                            <small class="d-block text-muted">Vaporesso • Built-in 1000mAh</small>
+                        </td>
+                        <td><span class="badge bg-secondary text-light">Pod Device</span></td>
+                        <td>Rp 260.000</td>
+                        <td class="text-gold font-weight-bold">Rp 320.000</td>
+                        <td><span class="text-success small">+18%</span></td>
+                        <td class="text-center font-weight-bold text-warning">4 pcs</td>
+                        <td class="text-center">
+                            <span class="badge bg-warning bg-opacity-25 text-warning border border-warning">Menipis</span>
+                        </td>
+                        <td class="text-center">
+                            <div class="btn-group btn-group-sm">
+                                <button class="btn btn-gold" title="Quick Restok" onclick="openRestokModal('DEV-POD-001', 'XROS 3 Pod Kit Black')">
+                                    <i class="fas fa-plus-circle"></i>
+                                </button>
+                                <button class="btn btn-outline-secondary text-light" title="Edit Produk">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+
+                    <!-- Item 4 (Empty Stock Alert) -->
+                    <tr data-category="Coil & Cartridge" data-stock="0">
+                        <td><code class="text-gold">ACC-COIL-005</code></td>
+                        <td>
+                            <strong class="text-light">Caliburn G2 Cartridge 1.2 Ohm</strong>
+                            <small class="d-block text-muted">Uwell Original Pack</small>
+                        </td>
+                        <td><span class="badge bg-secondary text-light">Coil & Cartridge</span></td>
+                        <td>Rp 28.000</td>
+                        <td class="text-gold font-weight-bold">Rp 40.000</td>
+                        <td><span class="text-success small">+30%</span></td>
+                        <td class="text-center font-weight-bold text-danger">0 pcs</td>
+                        <td class="text-center">
+                            <span class="badge bg-danger bg-opacity-25 text-danger border border-danger">Habis</span>
+                        </td>
+                        <td class="text-center">
+                            <div class="btn-group btn-group-sm">
+                                <button class="btn btn-gold" title="Quick Restok" onclick="openRestokModal('ACC-COIL-005', 'Caliburn G2 Cartridge 1.2 Ohm')">
+                                    <i class="fas fa-plus-circle"></i>
+                                </button>
+                                <button class="btn btn-outline-secondary text-light" title="Edit Produk">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+
+                </tbody>
+            </table>
         </div>
 
-        <!-- KPI 4: Total Transaksi -->
-        <div class="col-xl-3 col-md-6 mb-4">
-            <div class="card border-left-info shadow h-100 py-2">
-                <div class="card-body">
-                    <div class="row no-gutters align-items-center">
-                        <div class="col mr-2">
-                            <div class="text-xs font-weight-bold text-info text-uppercase mb-1">
-                                Total Transaksi (All Time)</div>
-                            <div class="h5 mb-0 font-weight-bold text-gray-800"><?= $totalPenjualan; ?></div>
-                        </div>
-                        <div class="col-auto">
-                            <i class="fas fa-shopping-cart fa-2x text-gray-300"></i>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- GRAFIK UTAMA -->
-    <div class="row">
-        <!-- Grafik Penjualan -->
-        <div class="col-xl-8 col-lg-7">
-            <div class="card shadow mb-4">
-                <div class="card-header py-3"><h6 class="m-0 font-weight-bold text-primary">Tren Penjualan (7 Hari Terakhir)</h6></div>
-                <div class="card-body"><div class="chart-area"><canvas id="salesChart"></canvas></div></div>
-            </div>
-        </div>
-        <!-- Produk Terlaris -->
-        <div class="col-xl-4 col-lg-5">
-            <div class="card shadow mb-4">
-                <div class="card-header py-3"><h6 class="m-0 font-weight-bold text-primary">Top 5 Produk Terlaris</h6></div>
-                <div class="card-body">
-                    <div class="chart-pie pt-4 pb-2"><canvas id="topProductsChart"></canvas></div>
-                    <div class="mt-4 text-center small"><span class="mr-2"><i class="fas fa-circle text-primary"></i> Unit Terjual</span></div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- OPERASIONAL (STOK & PELANGGAN) -->
-    <div class="row">
-        <!-- Stok Menipis -->
-        <div class="col-12 mb-4">
-            <div class="card shadow mb-4">
-                <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
-                    <h6 class="m-0 font-weight-bold text-danger">Peringatan Stok Menipis (< 10)</h6>
-                </div>
-                <div class="card-body">
-                    <div class="table-responsive">
-                        <table class="table table-bordered table-sm" width="100%" cellspacing="0">
-                            <thead class="thead-light">
-                                <tr>
-                                    <th style="width: 20%; vertical-align: middle;" class="text-center">Produk</th>
-                                    <th style="width: 20%; vertical-align: middle;"class="text-center" >Kategori</th>
-                                    <th style="width: 20%; vertical-align: middle;" class="text-center">Sisa Stok</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <?php if (!empty($lowStockProducts)) : ?>
-                                    <?php foreach ($lowStockProducts as $prod) : ?>
-                                        <tr>
-                                            <td><?= esc($prod['nama_produk']); ?></td>
-                                            <td><small><?= esc($prod['nama_kategori'] ?? '-'); ?></small></td>
-                                            <td class="text-center text-danger font-weight-bold"><?= $prod['stok']; ?></td>
-                                        </tr>
-                                    <?php endforeach; ?>
-                                <?php else : ?>
-                                    <tr>
-                                    <td colspan="3" class="text-center py-5 bg-light">
-                                        <div class="d-flex flex-column align-items-center justify-content-center">
-                                            <i class="fas fa-check-circle text-success fa-3x mb-3"></i>
-                                            <h5 class="font-weight-bold text-gray-800">Semua Stok Aman</h5>
-                                            <span class="text-muted small">Tidak ada produk dengan stok di bawah 10 unit.</span>
-                                        </div>
-                                    </td>
-                                </tr>
-                                <?php endif; ?>
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-    <div class="col-12 mb-4">
-        <div class="card shadow mb-4 border-left-warning">
-            <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between bg-white">
-                <h6 class="m-0 font-weight-bold text-warning">
-                    <i class="fas fa-exclamation-triangle mr-2"></i> Analisa Dead Stock (Tidak Terjual > 90 Hari)
-                </h6>
-            </div>
-            <div class="card-body">
-                <div class="alert alert-light border-0 shadow-sm mb-3 p-2 text-muted small">
-                    <i class="fas fa-info-circle mr-1"></i>
-                    Produk berikut memiliki stok tersedia namun tidak ada transaksi penjualan dalam 3 bulan terakhir. Pertimbangkan untuk diskon atau bundling.
-                </div>
-                
-                <div class="table-responsive">
-                    <table class="table table-bordered table-hover mb-0" width="100%" cellspacing="0">
-                        <thead class="thead-light">
-                            <tr>
-                                <th style="width: 35%; vertical-align: middle;" class="text-center">Nama Produk</th>
-                                <th style="width: 15%; vertical-align: middle;" class="text-center">Kategori</th>
-                                <th style="width: 15%; vertical-align: middle;" class="text-center">Stok Mengendap</th>
-                                <th style="width: 15%; vertical-align: middle;" class="text-center">Harga Jual</th>
-                                <th style="width: 20%; vertical-align: middle;" class="text-center">Potensi Kerugian</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <?php if (!empty($deadStock)) : ?>
-                                <?php foreach ($deadStock as $item) : ?>
-                                    <tr>
-                                        <td class="align-middle font-weight-bold text-dark text-left">
-                                            <?= esc($item['nama_produk']); ?>
-                                        </td>
-                                        <td class="align-middle text-center">
-                                            <span class="badge badge-secondary">
-                                                <?= esc($item['nama_kategori'] ?? '-'); ?>
-                                            </span>
-                                        </td>
-                                        <td class="align-middle text-center">
-                                            <span class="font-weight-bold text-gray-800"><?= $item['stok']; ?></span> Unit
-                                        </td>
-                                        <td class="align-middle text-right">
-                                            <?= number_to_currency($item['harga_jual'], 'IDR', 'id_ID', 0); ?>
-                                        </td>
-                                        <td class="align-middle text-right text-danger font-weight-bold">
-                                            <?php 
-                                                $asetDiam = $item['stok'] * $item['harga_jual'];
-                                                echo number_to_currency($asetDiam, 'IDR', 'id_ID', 0); 
-                                            ?>
-                                        </td>
-                                    </tr>
-                                <?php endforeach; ?>
-                            <?php else : ?>
-                                <tr>
-                                    <td colspan="5" class="text-center py-5 bg-light">
-                                        <div class="d-flex flex-column align-items-center justify-content-center">
-                                            <i class="fas fa-check-circle text-success fa-3x mb-3"></i>
-                                            <h5 class="font-weight-bold text-gray-800">Kinerja Penjualan Bagus!</h5>
-                                            <span class="text-muted small">Tidak ada produk yang mengendap lebih dari 90 hari.</span>
-                                        </div>
-                                    </td>
-                                </tr>
-                            <?php endif; ?>
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-        </div>
-    </div>
-
-        <!-- Top Pelanggan -->
-        <div class="col-12 mb-4">
-            <div class="card shadow mb-4">
-                <div class="card-header py-3">
-                    <h6 class="m-0 font-weight-bold text-success">Top 5 Pelanggan Loyal</h6>
-                </div>
-                <div class="card-body">
-                    <div class="table-responsive">
-                        <table class="table table-bordered table-sm" width="100%" cellspacing="0">
-                            <thead class="thead-light">
-                                 <tr>
-                                <th style="width: 35%; vertical-align: middle;" class="text-center">Nama Pelanggan</th>
-                                <th style="width: 15%; vertical-align: middle;" class="text-center">Trx</th>
-                                <th style="width: 15%; vertical-align: middle;" class="text-center">Total Belanja</th>
-                            </tr>
-                            </thead>
-                            <tbody>
-                                <?php if (!empty($topCustomers)) : ?>
-                                    <?php foreach ($topCustomers as $cust) : ?>
-                                        <tr>
-                                            <td>
-                                                <i class="fas fa-user-circle text-gray-400 mr-1"></i>
-                                                <?= esc($cust['nama_pelanggan'] ?? 'Umum'); ?>
-                                            </td>
-                                            <td class="text-center"><?= $cust['total_transaksi']; ?></td>
-                                            <td class="text-right font-weight-bold text-success">
-                                                <?= number_to_currency($cust['total_belanja'], 'IDR', 'id_ID', 0); ?>
-                                            </td>
-                                        </tr>
-                                    <?php endforeach; ?>
-                                <?php else : ?>
-                                    <tr><td colspan="3" class="text-center text-muted">Belum ada data pelanggan member.</td></tr>
-                                <?php endif; ?>
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- ANALISIS LANJUTAN -->
-<div class="row">
-    <div class="col-lg-6 mb-4">
-        <div class="card shadow mb-4 h-100">
-            <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
-                <h6 class="m-0 font-weight-bold text-success">Pendapatan per Kategori</h6>
-            </div>
-            <div class="card-body">
-                <div class="chart-bar">
-                    <canvas id="categorySalesChart"></canvas>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <div class="col-lg-6 mb-4">
-        <div class="card shadow mb-4 h-100">
-            <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
-                <h6 class="m-0 font-weight-bold text-warning">Metode Pembayaran</h6>
-            </div>
-            <div class="card-body">
-                <div class="chart-pie pt-4">
-                    <canvas id="paymentMethodChart"></canvas>
-                </div>
-            </div>
+        <!-- Table Footer Pagination -->
+        <div class="card-footer bg-transparent border-secondary p-3 d-flex justify-content-between align-items-center">
+            <small class="text-muted">Menampilkan 4 dari 142 total varian produk</small>
+            <nav>
+                <ul class="pagination pagination-sm mb-0">
+                    <li class="page-item disabled"><a class="page-link bg-dark text-muted border-secondary" href="#">Prev</a></li>
+                    <li class="page-item active"><a class="page-link bg-gold text-dark border-warning" href="#">1</a></li>
+                    <li class="page-item"><a class="page-link bg-dark text-light border-secondary" href="#">2</a></li>
+                    <li class="page-item"><a class="page-link bg-dark text-light border-secondary" href="#">3</a></li>
+                    <li class="page-item"><a class="page-link bg-dark text-light border-secondary" href="#">Next</a></li>
+                </ul>
+            </nav>
         </div>
     </div>
 </div>
 
+<!-- ================= MODAL TAMBAH PRODUK BARU ================= -->
+<div class="modal fade" id="modalTambahProduk" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content bg-dark border-gold-top border-secondary text-light">
+            <div class="modal-header border-secondary">
+                <h5 class="modal-title text-gold font-weight-bold"><i class="fas fa-box-open me-2"></i> Tambah Produk Vape Baru</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form action="<?= base_url('produk/simpan'); ?>" method="post">
+                <?= csrf_field(); ?>
+                <div class="modal-body">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label text-muted small">Kode SKU / Barcode</label>
+                            <input type="text" name="kode_sku" class="form-control bg-black border-secondary text-light" placeholder="Contoh: LQD-FB-010" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label text-muted small">Kategori Produk</label>
+                            <select name="kategori" class="form-select bg-black border-secondary text-light" required>
+                                <option value="">-- Pilih Kategori --</option>
+                                <option value="Liquid Freebase">Liquid Freebase</option>
+                                <option value="Liquid Saltnic">Liquid Saltnic</option>
+                                <option value="Pod Device">Pod Device</option>
+                                <option value="Mod Device">Mod Device</option>
+                                <option value="Coil & Cartridge">Coil & Cartridge</option>
+                                <option value="Atomizer RDA/RTA">Atomizer RDA/RTA</option>
+                                <option value="Kapas & Aksesoris">Kapas & Aksesoris</option>
+                            </select>
+                        </div>
+                        <div class="col-md-12">
+                            <label class="form-label text-muted small">Nama Produk Vape</label>
+                            <input type="text" name="nama_produk" class="form-control bg-black border-secondary text-light" placeholder="Nama lengkap misal: Oat Drips V1 60ml 3mg" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label text-muted small">Harga Modal (Rp)</label>
+                            <input type="number" name="harga_modal" class="form-control bg-black border-secondary text-light" placeholder="0" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label text-muted small">Harga Jual (Rp)</label>
+                            <input type="number" name="harga_jual" class="form-control bg-black border-secondary text-gold font-weight-bold" placeholder="0" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label text-muted small">Jumlah Stok Awal</label>
+                            <input type="number" name="stok" class="form-control bg-black border-secondary text-light" value="10" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label text-muted small">Batas Alert Stok Menipis</label>
+                            <input type="number" name="min_stok" class="form-control bg-black border-secondary text-light" value="5" required>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer border-secondary">
+                    <button type="button" class="btn btn-outline-secondary text-light" data-bs-dismiss="modal">Batal</button>
+                    <button type="submit" class="btn btn-gold font-weight-bold px-4">Simpan Produk</button>
+                </div>
+            </form>
+        </div>
+    </div>
 </div>
 
-<!-- JS Libraries -->
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<!-- ================= MODAL QUICK RESTOK / ADJUSTMENT ================= -->
+<div class="modal fade" id="modalRestokBarang" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content bg-dark border-gold-top border-secondary text-light">
+            <div class="modal-header border-secondary">
+                <h5 class="modal-title text-gold font-weight-bold"><i class="fas fa-boxes me-2"></i> Penyesuaian Stok (Restok)</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form action="<?= base_url('produk/restok'); ?>" method="post">
+                <?= csrf_field(); ?>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label text-muted small">Nama Produk</label>
+                        <input type="text" id="restokNamaProduk" class="form-control bg-black border-secondary text-gold font-weight-bold" readonly value="Pilih Produk">
+                        <input type="hidden" id="restokKodeSKU" name="kode_sku">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label text-muted small">Jenis Transaksi Stok</label>
+                        <select name="jenis_stok" class="form-select bg-black border-secondary text-light">
+                            <option value="in">Stok Masuk (+ Restok Supplier)</option>
+                            <option value="out">Stok Keluar (- Rusak / Expired / Tester)</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label text-muted small">Jumlah Tambahan Unit</label>
+                        <input type="number" name="jumlah" class="form-control bg-black border-secondary text-light" placeholder="0" min="1" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label text-muted small">Catatan / Supplier</label>
+                        <textarea name="catatan" class="form-control bg-black border-secondary text-light" rows="2" placeholder="Restok dari Distributor/Suplier ABC..."></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer border-secondary">
+                    <button type="button" class="btn btn-outline-secondary text-light" data-bs-dismiss="modal">Batal</button>
+                    <button type="submit" class="btn btn-gold font-weight-bold px-4">Update Stok</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<?= $this->endSection(); ?>
+
+<?= $this->section('scripts'); ?>
 <script>
-    var salesData = <?= $salesChartData ?? '[]'; ?>;
-    var topProductsData = <?= $topProductsData ?? '[]'; ?>;
-    var categorySalesData = <?= $categorySalesData ?? '[]'; ?>;
-    var paymentMethodData = <?= $paymentMethodData ?? '[]'; ?>;
-</script>
-<script src="/js/dashboardowner.js"></script> 
+    function openRestokModal(sku, nama) {
+        document.getElementById('restokKodeSKU').value = sku;
+        document.getElementById('restokNamaProduk').value = nama + ' (' + sku + ')';
+        
+        var modal = new bootstrap.Modal(document.getElementById('modalRestokBarang'));
+        modal.show();
+    }
 
+    // Dynamic Filter Search Table Script
+    document.getElementById('searchInventory').addEventListener('input', filterTable);
+    document.getElementById('filterCategory').addEventListener('change', filterTable);
+    document.getElementById('filterStockStatus').addEventListener('change', filterTable);
+
+    function filterTable() {
+        const searchVal = document.getElementById('searchInventory').value.toLowerCase();
+        const catVal = document.getElementById('filterCategory').value;
+        const statusVal = document.getElementById('filterStockStatus').value;
+        const rows = document.querySelectorAll('#inventoryTable tbody tr');
+
+        rows.forEach(row => {
+            const text = row.textContent.toLowerCase();
+            const category = row.getAttribute('data-category');
+            const stock = parseInt(row.getAttribute('data-stock'));
+
+            let matchesSearch = text.includes(searchVal);
+            let matchesCat = (catVal === 'all' || category === catVal);
+            let matchesStatus = true;
+
+            if (statusVal === 'low') {
+                matchesStatus = (stock > 0 && stock <= 10);
+            } else if (statusVal === 'empty') {
+                matchesStatus = (stock === 0);
+            }
+
+            if (matchesSearch && matchesCat && matchesStatus) {
+                row.style.display = '';
+            } else {
+                row.style.display = 'none';
+            }
+        });
+    }
+</script>
 <?= $this->endSection(); ?>
