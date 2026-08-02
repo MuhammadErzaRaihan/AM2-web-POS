@@ -3,7 +3,6 @@
 <?= $this->section('content'); ?>
 
 <div class="container-fluid py-2">
-    <!-- Header Title Bar -->
     <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-3 gap-2">
         <div>
             <h3 class="font-weight-bold text-gold mb-1">
@@ -21,14 +20,13 @@
         </div>
     </div>
 
-    <!-- Form Utama Transaksi POS -->
     <form id="form-transaksi" action="<?= base_url('karyawan/store_penjualan') ?>" method="POST"
           data-url-search-pelanggan="<?= base_url('karyawan/search_pelanggan') ?>"
           data-url-search-produk="<?= base_url('karyawan/search_produk') ?>"
           data-url-add-pelanggan="<?= base_url('karyawan/add_pelanggan') ?>">
         <?= csrf_field(); ?>
 
-        <!-- Hidden Input untuk dikirim ke Controller -->
+        <!-- Hidden Inputs untuk Payload Controller -->
         <input type="hidden" name="cart_items" id="cart_items_hidden">
         <input type="hidden" name="total_belanja" id="total_belanja_hidden">
 
@@ -56,7 +54,7 @@
                             <div class="col-md-4">
                                 <div class="d-flex justify-content-between align-items-center mb-1">
                                     <label class="small text-gold mb-0">Pelanggan</label>
-                                    <button type="button" class="btn btn-link text-gold p-0 small text-decoration-none" data-toggle="modal" data-target="#modalTambahPelanggan" data-bs-toggle="modal" data-bs-target="#modalTambahPelanggan">
+                                    <button type="button" class="btn btn-link text-gold p-0 small text-decoration-none" data-bs-toggle="modal" data-bs-target="#modalTambahPelanggan" data-toggle="modal" data-target="#modalTambahPelanggan">
                                         <i class="fas fa-plus-circle me-1"></i> Baru
                                     </button>
                                 </div>
@@ -66,15 +64,14 @@
                             </div>
                         </div>
 
-                        <!-- Filter Pengkategorian Rapi (Sub-Jenis) -->
                         <div class="d-flex gap-2 mt-3 overflow-auto pb-1 align-items-center" id="categoryFilter">
                             <span class="small text-muted me-1"><i class="fas fa-filter text-gold me-1"></i>Kategori:</span>
-                            <button type="button" class="btn btn-gold btn-sm active px-3 rounded-pill filter-btn" data-category="all">
+                            <button type="button" class="btn btn-gold btn-sm active px-3 rounded-pill filter-btn" data-category="all" onclick="filterKategori(this, 'all')">
                                 Semua
                             </button>
                             <?php if (!empty($kategori)): ?>
                                 <?php foreach ($kategori as $kat): ?>
-                                    <button type="button" class="btn btn-outline-gold btn-sm px-3 rounded-pill filter-btn" data-category="<?= $kat['id_kategori'] ?>">
+                                    <button type="button" class="btn btn-outline-gold btn-sm px-3 rounded-pill filter-btn" data-category="<?= $kat['id_kategori'] ?>" onclick="filterKategori(this, '<?= $kat['id_kategori'] ?>')">
                                         <?= esc($kat['nama_kategori']) ?>
                                     </button>
                                 <?php endforeach; ?>
@@ -83,7 +80,6 @@
                     </div>
                 </div>
 
-                <!-- Product Grid Catalog (DINAMIS DARI DATABASE) -->
                 <div class="row g-3" id="daftar-produk" style="max-height: 520px; overflow-y: auto;">
                     <?php if (!empty($produk)): ?>
                         <?php foreach ($produk as $p): ?>
@@ -100,6 +96,7 @@
                                 
                                 <div class="card h-100 border-secondary text-center p-2 position-relative bg-card product-card produk-item" 
                                      style="cursor: pointer;"
+                                     onclick="pilihProduk(this)"
                                      data-id="<?= $p['id_produk'] ?>"
                                      data-kode="<?= esc($p['kode_produk']) ?>"
                                      data-nama="<?= esc($p['nama_produk']) ?>"
@@ -142,21 +139,21 @@
                 <div class="card border-0 shadow border-gold-top h-100 bg-card">
                     <div class="card-header bg-dark d-flex justify-content-between align-items-center py-3 border-secondary">
                         <h5 class="mb-0 text-gold font-weight-bold"><i class="fas fa-shopping-cart me-2"></i> Keranjang Kasir</h5>
-                        <button type="button" class="btn btn-sm btn-outline-danger" id="btn-reset" title="Bersihkan Keranjang">
+                        <button type="button" class="btn btn-sm btn-outline-danger" id="btn-reset" onclick="triggerResetTransaksi()" title="Bersihkan Keranjang">
                             <i class="fas fa-trash-alt me-1"></i> Reset
                         </button>
                     </div>
 
-                    <!-- Cart Items List Container -->
+                    <!-- List Keranjang Belanja -->
                     <div class="card-body p-2 overflow-auto" id="cart-items-list" style="max-height: 380px; min-height: 280px;">
                         <div class="text-center py-5" id="cart-empty-state">
                             <i class="fas fa-shopping-basket fa-3x mb-2 text-gold opacity-50"></i>
-                            <p class="text-muted mb-0" id="cart-empty-msg">Keranjang masih kosong</p>
-                            <small class="text-muted">Klik produk di kiri atau cari barang</small>
+                            <p class="text-muted mb-0">Keranjang masih kosong</p>
+                            <small class="text-muted">Klik produk di kiri atau ketik nama/SKU</small>
                         </div>
                     </div>
 
-                    <!-- Total & Payment Calculation Section -->
+                    <!-- Summary & Tombol Eksekusi -->
                     <div class="card-footer bg-dark border-top border-secondary p-3">
                         <div class="row g-2 mb-3">
                             <div class="col-6">
@@ -176,13 +173,13 @@
                             </div>
                         </div>
 
-                        <!-- Nominal DP (Jika Belum Lunas) -->
+                        <!-- Nominal DP jika Belum Lunas -->
                         <div class="mb-3" id="input-dp" style="display: none;">
                             <label for="jumlah_dp" class="small text-warning mb-1">Nominal DP / Bayar Awal (Rp)</label>
                             <input type="number" name="jumlah_dp" id="jumlah_dp" class="form-control bg-black border-warning text-warning fw-bold" placeholder="Masukkan Nominal DP">
                         </div>
 
-                        <!-- Display Total Highlight -->
+                        <!-- Total Display Highlight -->
                         <div class="p-3 mb-3 bg-black border border-warning rounded d-flex justify-content-between align-items-center">
                             <div>
                                 <small class="text-gold text-uppercase font-weight-bold d-block">Total Bayar</small>
@@ -191,7 +188,7 @@
                             <i class="fas fa-receipt fa-2x text-gold opacity-50"></i>
                         </div>
 
-                        <!-- Payment Action Button -->
+                        <!-- Action Button -->
                         <button type="submit" class="btn btn-gold w-100 btn-lg font-weight-bold py-3 shadow" id="btn-bayar" disabled>
                             <i class="fas fa-cash-register me-2"></i> SIMPAN & PROSES TRANSAKSI
                         </button>
@@ -202,13 +199,13 @@
     </form>
 </div>
 
-<!-- MODAL TAMBAH PELANGGAN BARU -->
+<!-- MODAL TAMBAH PELANGGAN BARU (Di Luar Form Utama) -->
 <div class="modal fade" id="modalTambahPelanggan" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content bg-dark border-gold-top border-secondary text-light">
             <div class="modal-header border-secondary">
                 <h5 class="modal-title text-gold fw-bold"><i class="fas fa-user-plus me-2"></i>Tambah Pelanggan Baru</h5>
-                <button type="button" class="btn-close btn-close-white" data-dismiss="modal" data-bs-dismiss="modal" aria-label="Close"></button>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" data-dismiss="modal" aria-label="Close"></button>
             </div>
             <form id="form-add-pelanggan">
                 <?= csrf_field(); ?>
@@ -229,8 +226,8 @@
                     </div>
                 </div>
                 <div class="modal-footer border-secondary">
-                    <button type="button" class="btn btn-secondary" data-dismiss="modal" data-bs-dismiss="modal">Batal</button>
-                    <button type="button" class="btn btn-gold fw-bold" id="btn-simpan-pelanggan">Simpan Pelanggan</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" data-dismiss="modal">Batal</button>
+                    <button type="button" class="btn btn-gold fw-bold" id="btn-simpan-pelanggan" onclick="simpanPelangganBaru(event)">Simpan Pelanggan</button>
                 </div>
             </form>
         </div>
@@ -239,7 +236,6 @@
 
 <?= $this->endSection(); ?>
 
-<!-- ================= JAVASCRIPT INTEGRASI KASIR ================= -->
 <?= $this->section('script'); ?>
 <!-- Select2 CSS & JS Bootstrap 5 -->
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" />
