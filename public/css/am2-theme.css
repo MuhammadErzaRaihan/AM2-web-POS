@@ -1,212 +1,263 @@
-/* STREAMING_CHUNK:Defining root variables and theme palette... /
-/ =========================================================
-AM2 Vapestore & Relaxing Place - Dark Gold Theme CSS
-========================================================= */
+/* =========================================================
+   AM2 Vapestore & Relaxing Place - Soft Gold Theme CSS
+   ========================================================= */
 
 :root {
---am2-bg-dark: #111111;
---am2-bg-card: #1C1C1E;
---am2-bg-sidebar: #161618;
---am2-bg-input: #28282A;
+  /* Palette Soft Gold AM2 */
+  --am2-bg-dark: #1a1a1a;
+  --am2-bg-card: #222222;
+  --am2-bg-sidebar: #181818;
+  --am2-bg-input: #2c2c2c;
 
---am2-gold: #E5A93C;
---am2-gold-hover: #C9912E;
---am2-gold-glow: rgba(229, 169, 60, 0.25);
+  --am2-gold: #bfa75d;
+  --am2-gold-hover: #a8924d;
+  --am2-gold-glow: rgba(191, 167, 93, 0.25);
 
---am2-text-light: #F5F5F7;
---am2-text-muted: #9E9E9E;
---am2-border: #2C2C2E;
+  --am2-card-header: #606060;
+  --am2-text-light: #ffffff;
+  --am2-text-platinum: #c9c9c9;
+  --am2-text-muted: #838181;
+  --am2-border: #838181;
 }
 
-/* STREAMING_CHUNK:Styling global reset and layout elements... /
-/ 1. Global Reset & Base */
+/* 1. Global Reset & Base */
 body {
-background-color: var(--am2-bg-dark) !important;
-color: var(--am2-text-light) !important;
-font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  background-color: var(--am2-bg-dark) !important;
+  color: var(--am2-text-platinum) !important;
+  font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
 }
 
 a {
-color: var(--am2-gold);
-text-decoration: none;
+  color: var(--am2-gold);
+  text-decoration: none;
 }
 
 a:hover {
-color: var(--am2-gold-hover);
+  color: var(--am2-gold-hover);
 }
 
 /* 2. Container & Layout Wrapper */
 .content-wrapper,
 .main-footer,
 .wrapper {
-background-color: var(--am2-bg-dark) !important;
-color: var(--am2-text-light) !important;
+  background-color: var(--am2-bg-dark) !important;
+  color: var(--am2-text-platinum) !important;
 }
 
 .main-footer {
-border-top: 1px solid var(--am2-border) !important;
-font-size: 0.875rem;
+  border-top: 1px solid var(--am2-border) !important;
+  font-size: 0.875rem;
+  background-color: var(--am2-bg-sidebar) !important;
 }
 
-/* STREAMING_CHUNK:Styling cards and panels... /
-/ 3. Cards & Panels */
-.card {
-background-color: var(--am2-bg-card) !important;
-border: 1px solid var(--am2-border) !important;
-border-radius: 12px !important;
-color: var(--am2-text-light) !important;
-box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+/* 3. Cards & Panels */
+.card,
+.am2-card {
+  background-color: var(--am2-bg-card) !important;
+  border: 1px solid var(--am2-border) !important;
+  border-radius: 10px !important;
+  color: var(--am2-text-platinum) !important;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4);
 }
 
-.card-header {
-border-bottom: 1px solid var(--am2-border) !important;
-background-color: transparent !important;
-font-weight: 600;
-color: var(--am2-gold);
+.card-header,
+.am2-card-header {
+  border-bottom: 1px solid var(--am2-border) !important;
+  background-color: var(--am2-card-header) !important;
+  font-weight: 600;
+  color: #ffffff !important;
+}
+
+.card-header .card-title,
+.card-header h1, .card-header h2, .card-header h3, 
+.card-header h4, .card-header h5, .card-header h6 {
+  color: var(--am2-gold) !important;
 }
 
 .card-footer {
-border-top: 1px solid var(--am2-border) !important;
-background-color: transparent !important;
+  border-top: 1px solid var(--am2-border) !important;
+  background-color: transparent !important;
 }
 
-/* STREAMING_CHUNK:Styling navigation and sidebar... /
-/ 4. Sidebar Styles */
-.main-sidebar, .sidebar {
-background-color: var(--am2-bg-sidebar) !important;
-border-right: 1px solid var(--am2-border) !important;
+/* 4. Sidebar Styles */
+.main-sidebar, 
+.sidebar {
+  background-color: var(--am2-bg-sidebar) !important;
+  border-right: 1px solid var(--am2-border) !important;
 }
 
 .brand-link {
-border-bottom: 1px solid var(--am2-border) !important;
-background-color: var(--am2-bg-sidebar) !important;
+  border-bottom: 1px solid var(--am2-border) !important;
+  background-color: var(--am2-bg-sidebar) !important;
 }
 
 .brand-text {
-color: var(--am2-gold) !important;
-letter-spacing: 1px;
+  color: var(--am2-gold) !important;
+  letter-spacing: 1px;
+  font-weight: bold;
 }
 
 .sidebar .nav-link {
-color: var(--am2-text-muted) !important;
-border-radius: 8px;
-margin: 2px 8px;
-transition: all 0.2s ease-in-out;
+  color: var(--am2-text-platinum) !important;
+  border-radius: 8px;
+  margin: 2px 8px;
+  transition: all 0.2s ease-in-out;
+}
+
+.sidebar .nav-link i {
+  color: var(--am2-gold) !important;
 }
 
 .sidebar .nav-link:hover {
-background-color: var(--am2-gold-glow) !important;
-color: var(--am2-gold) !important;
+  background-color: var(--am2-gold-glow) !important;
+  color: var(--am2-gold) !important;
 }
 
 .sidebar .nav-link.active {
-background-color: var(--am2-gold) !important;
-color: #111111 !important;
-font-weight: 600;
-box-shadow: 0 0 12px var(--am2-gold-glow);
+  background-color: var(--am2-gold) !important;
+  color: #111111 !important;
+  font-weight: 600;
+  box-shadow: 0 0 10px var(--am2-gold-glow);
+}
+
+.sidebar .nav-link.active i {
+  color: #111111 !important;
 }
 
 /* 5. Navbar (Header Top) */
 .main-header {
-background-color: var(--am2-bg-sidebar) !important;
-border-bottom: 1px solid var(--am2-border) !important;
+  background-color: var(--am2-bg-sidebar) !important;
+  border-bottom: 1px solid var(--am2-border) !important;
 }
 
 .main-header .nav-link {
-color: var(--am2-text-light) !important;
+  color: var(--am2-text-platinum) !important;
 }
 
-/* STREAMING_CHUNK:Styling buttons and form controls... /
-/ 6. Buttons */
-.btn-primary, .btn-gold {
-background-color: var(--am2-gold) !important;
-border-color: var(--am2-gold) !important;
-color: #111111 !important;
-font-weight: 600;
-border-radius: 8px;
-transition: all 0.2s ease;
+/* 6. Buttons */
+.btn-primary, 
+.btn-gold,
+.btn-am2-gold {
+  background-color: var(--am2-gold) !important;
+  border-color: var(--am2-gold) !important;
+  color: #111111 !important;
+  font-weight: 600;
+  border-radius: 6px;
+  transition: all 0.2s ease;
 }
 
-.btn-primary:hover, .btn-gold:hover {
-background-color: var(--am2-gold-hover) !important;
-border-color: var(--am2-gold-hover) !important;
-color: #000000 !important;
-box-shadow: 0 0 10px var(--am2-gold-glow);
+.btn-primary:hover, 
+.btn-gold:hover,
+.btn-am2-gold:hover {
+  background-color: var(--am2-gold-hover) !important;
+  border-color: var(--am2-gold-hover) !important;
+  color: #000000 !important;
+  box-shadow: 0 0 10px var(--am2-gold-glow);
 }
 
 .btn-outline-gold {
-border: 1px solid var(--am2-gold) !important;
-color: var(--am2-gold) !important;
-background: transparent !important;
+  border: 1px solid var(--am2-gold) !important;
+  color: var(--am2-gold) !important;
+  background: transparent !important;
 }
 
 .btn-outline-gold:hover {
-background-color: var(--am2-gold) !important;
-color: #111111 !important;
+  background-color: var(--am2-gold) !important;
+  color: #111111 !important;
 }
 
-/* 7. Form Controls */
-.form-control, .form-select, .input-group-text {
-background-color: var(--am2-bg-input) !important;
-border: 1px solid var(--am2-border) !important;
-color: var(--am2-text-light) !important;
-border-radius: 8px;
+/* 7. Form Controls & Modals */
+.form-control, 
+.form-select, 
+.input-group-text,
+select.form-control {
+  background-color: var(--am2-bg-input) !important;
+  border: 1px solid var(--am2-border) !important;
+  color: #ffffff !important;
+  border-radius: 6px;
 }
 
-.form-control:focus, .form-select:focus {
-border-color: var(--am2-gold) !important;
-box-shadow: 0 0 0 0.2rem var(--am2-gold-glow) !important;
-color: var(--am2-text-light) !important;
+.form-control:focus, 
+.form-select:focus {
+  border-color: var(--am2-gold) !important;
+  box-shadow: 0 0 0 0.2rem var(--am2-gold-glow) !important;
+  color: #ffffff !important;
 }
 
 .form-control::placeholder {
-color: var(--am2-text-muted) !important;
+  color: var(--am2-text-muted) !important;
 }
 
-/* STREAMING_CHUNK:Styling tables and custom scrollbars... /
-/ 8. Tables */
-.table {
-color: var(--am2-text-light) !important;
+.modal-content {
+  background-color: var(--am2-bg-card) !important;
+  border: 1px solid var(--am2-gold) !important;
+  color: var(--am2-text-platinum) !important;
 }
 
-.table thead th {
-background-color: #222224 !important;
-color: var(--am2-gold) !important;
-border-bottom: 2px solid var(--am2-border) !important;
+.modal-header {
+  border-bottom: 1px solid var(--am2-card-header) !important;
 }
 
-.table td, .table th {
-border-color: var(--am2-border) !important;
-vertical-align: middle;
+.modal-footer {
+  border-top: 1px solid var(--am2-card-header) !important;
+}
+
+/* 8. Tables */
+.table,
+.table-am2 {
+  color: var(--am2-text-platinum) !important;
+}
+
+.table thead th,
+.table-am2 thead th {
+  background-color: var(--am2-card-header) !important;
+  color: #ffffff !important;
+  border-bottom: 2px solid var(--am2-border) !important;
+}
+
+.table td, 
+.table th {
+  border-color: rgba(131, 129, 129, 0.3) !important;
+  vertical-align: middle;
 }
 
 .table-hover tbody tr:hover {
-background-color: rgba(225, 225, 225, 0.03) !important;
+  background-color: rgba(191, 167, 93, 0.08) !important;
 }
 
 /* 9. Badges & Accents */
-.badge-gold {
-background-color: var(--am2-gold);
-color: #111111;
-font-weight: 600;
+.badge-gold,
+.am2-badge-dp {
+  background-color: var(--am2-gold) !important;
+  color: #111111 !important;
+  font-weight: 600;
 }
 
-.text-gold {
-color: var(--am2-gold) !important;
+.am2-badge-lunas {
+  background-color: #2e7d32 !important;
+  color: #ffffff !important;
+}
+
+.text-gold,
+.am2-gold-text {
+  color: var(--am2-gold) !important;
 }
 
 /* Custom Scrollbar */
 ::-webkit-scrollbar {
-width: 8px;
-height: 8px;
+  width: 8px;
+  height: 8px;
 }
+
 ::-webkit-scrollbar-track {
-background: var(--am2-bg-dark);
+  background: var(--am2-bg-dark);
 }
+
 ::-webkit-scrollbar-thumb {
-background: #333336;
-border-radius: 4px;
+  background: var(--am2-card-header);
+  border-radius: 4px;
 }
+
 ::-webkit-scrollbar-thumb:hover {
-background: var(--am2-gold);
+  background: var(--am2-gold);
 }

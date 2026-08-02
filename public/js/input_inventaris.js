@@ -1,257 +1,384 @@
-// const BASE_URL dan CHECK_CODE_URL didefinisikan di file view .php (layout script)
+let cart = []; 
 
+const daftarProduk = document.getElementById('daftar-produk');
+const cartList = document.getElementById('cart-items-list');
+const totalDisplay = document.getElementById('total-belanja-display');
+const totalHidden = document.getElementById('total_belanja_hidden');
+const cartHidden = document.getElementById('cart_items_hidden');
+const btnBayar = document.getElementById('btn-bayar');
+const btnReset = document.getElementById('btn-reset');
+const statusBayar = document.getElementById('status_bayar');
+
+const inputDPDiv = document.getElementById('input-dp'); 
+const inputDP = document.getElementById('jumlah_dp'); 
+
+if (inputDP) {
+    inputDP.addEventListener('keydown', function(event) {
+        const forbiddenKeys = ['-', '+', '.', 'e', 'E', ',', 'ArrowDown']; 
+        if (forbiddenKeys.includes(event.key)) {
+            event.preventDefault();
+        }
+    });
+
+    inputDP.addEventListener('input', function() {
+        const maxLimit = 1000000000; // limit 1 miliar
+        this.value = this.value.replace(/[^0-9]/g, '');
+        if (this.value === '') return;
+        if (parseInt(this.value) > maxLimit) {
+            this.value = maxLimit; 
+        }
+    });
+}
+
+const inputTanggal = document.getElementById('tanggal');
+const selectPelanggan = $('#cari-pelanggan');
+const modalPelanggan = $('#modalTambahPelanggan');
+const btnSimpanPelanggan = $('#btn-simpan-pelanggan');
+const formAddPelanggan = $('#form-add-pelanggan');
+const modalErrors = $('#modal-errors');
+
+// =======================================================
+// Validasi Cek Form dan Aktifkan Tombol Simpan
+// =======================================================
+function validateForm() {
+    let isValid = true;
+
+    if (cart.length === 0) {
+        isValid = false;
+    }
+
+    if (inputTanggal && inputTanggal.value === '') {
+        isValid = false;
+    }
+
+    if (selectPelanggan && (selectPelanggan.val() === null || selectPelanggan.val() === '')) {
+        isValid = false;
+    }
+
+    if (statusBayar && statusBayar.value === 'belum_lunas') {
+        const dpValue = parseFloat(inputDP.value);
+        if (inputDP.value === '' || isNaN(dpValue) || dpValue <= 0) {
+            isValid = false;
+        }
+    }
+
+    if (btnBayar) {
+        btnBayar.disabled = !isValid;
+    }
+}
+
+// =======================================================
+// Inisialisasi Select2
+// =======================================================
 $(document).ready(function () {
-    
-    // 1. Inisialisasi DataTable
-    $('#dataTableInventaris').DataTable({
-        "order": [],        // Tidak auto-sort No
-        "autoWidth": false,
-        "columnDefs": [
-            { "orderable": false, "targets": [1, 6] },
-            { "width": "1%", "targets": 0 },  // No
-            { "width": "10%", "targets": 1 }, // Gambar
-            { "width": "15%", "targets": 2 }, // Kode Produk
-            { "width": "30%", "targets": 3 }, // Nama
-            { "width": "20%", "targets": 4 }, // Harga
-            { "width": "10%", "targets": 5 }, // Stok
-            { "width": "14%", "targets": 6, "orderable": false } // Aksi
-        ]
-    });
 
-    // ===========================================
-    //       LOGIKA VALIDASI INPUT 
-    // ===========================================
+    const formTransaksi = $('#form-transaksi');
+    const searchPelangganUrl = formTransaksi.data('url-search-pelanggan');
+    const addPelangganUrl = formTransaksi.data('url-add-pelanggan');
 
-    // Validasi KODE PRODUK
-    // Max 10 karakter, Hanya Huruf & Angka (Tanpa spasi/simbol)
-    $('#kode_produk').on('input', function() {
-        let val = $(this).val();
-        
-        let cleanVal = val.replace(/[^a-zA-Z0-9]/g, '').toUpperCase();
-        
-        if(cleanVal.length > 10) {
-            cleanVal = cleanVal.substring(0, 10);
-        }
-
-        if(val !== cleanVal) {
-            $(this).val(cleanVal);
-        }
-
-        $(this).removeClass('is-invalid is-valid');
-        $('#error-kode-msg').html(''); 
-        // (Validasi duplikat AJAX biasanya dipanggil di event 'blur')
-    });
-
-    // B. Validasi NAMA PRODUK
-    // Aturan: Max 20 karakter
-    $('#nama_produk').on('input', function() {
-        let val = $(this).val();
-        
-        if(val.length > 20) {
-            // Potong string jika lebih dari 20
-            $(this).val(val.substring(0, 20));
-            // Opsional: Tampilkan alert kecil atau visual feedback
-            // alert('Nama produk maksimal 20 karakter'); 
-        }
-    });
-
-    // C. Validasi HARGA
-    // Aturan: Hanya angka, Maksimal 1 Miliar
-    $('#harga').on('input', function() {
-        let field = $(this);
-        let rawVal = field.val().replace(/[^0-9]/g, ''); // Hapus titik, koma, minus
-        let maxLimit = 1000000000; // 1 Miliar
-
-        // Update field dengan angka bersih
-        if (field.val() !== rawVal) {
-            field.val(rawVal);
-        }
-
-        let numVal = parseFloat(rawVal);
-
-        // Cek Limit
-        if (rawVal !== '' && numVal > maxLimit) {
-            field.addClass('is-invalid');
-            // Anda perlu menambahkan <div class="invalid-feedback"> di HTML view untuk menampilkan pesan ini
-            let errorMsg = field.next('.invalid-feedback');
-            if (errorMsg.length === 0) {
-                field.after('<div class="invalid-feedback" id="err-harga">Maksimal harga Rp 1 Miliar</div>');
-            } else {
-                errorMsg.text('Maksimal harga Rp 1 Miliar');
+    if (selectPelanggan.length) {
+        selectPelanggan.select2({
+            theme: "bootstrap-5",
+            placeholder: 'Cari nama atau No. HP pelanggan...',
+            allowClear: false,
+            ajax: {
+                url: searchPelangganUrl, 
+                dataType: 'json',
+                delay: 250,
+                processResults: function (data) {
+                    return {
+                        results: data.results
+                    };
+                },
+                cache: true
             }
-            // Matikan tombol simpan jika invalid
-            $('#btnSimpan').prop('disabled', true);
-        } else {
-            field.removeClass('is-invalid');
-            $('#btnSimpan').prop('disabled', false);
-        }
+        });
+    }
+
+    // Event handler untuk tombol Simpan Pelanggan Baru
+    if (btnSimpanPelanggan.length) {
+        btnSimpanPelanggan.on('click', function () {
+            $.ajax({
+                url: addPelangganUrl,
+                method: "POST",
+                data: formAddPelanggan.serialize(),
+                dataType: "json",
+                success: function (response) {
+                    if (response.status === 'success') {
+                        // Tutup modal kompatibel Bootstrap 4 & 5
+                        if (typeof bootstrap !== 'undefined' && bootstrap.Modal) {
+                            var modalInstance = bootstrap.Modal.getInstance(document.getElementById('modalTambahPelanggan'));
+                            if (modalInstance) modalInstance.hide();
+                        } else {
+                            modalPelanggan.modal('hide');
+                        }
+
+                        Swal.fire({
+                            icon: 'success',
+                            title: 'Berhasil!',
+                            text: response.message,
+                            timer: 1500,
+                            showConfirmButton: false
+                        });
+                        var newOption = new Option(response.data.text, response.data.id, true, true);
+                        selectPelanggan.append(newOption).trigger('change');
+                        formAddPelanggan[0].reset();
+                        modalErrors.hide();
+                        validateForm(); 
+                    }
+                },
+                error: function (xhr) {
+                    if (xhr.status === 400) {
+                        var errors = xhr.responseJSON.errors;
+                        var errorHtml = '<ul>';
+                        $.each(errors, function (key, value) {
+                            errorHtml += '<li>' + value + '</li>';
+                        });
+                        errorHtml += '</ul>';
+                        modalErrors.html(errorHtml).show();
+                    } else {
+                        Swal.fire('Error!', 'Terjadi kesalahan, silakan coba lagi.', 'error');
+                    }
+                }
+            });
+        });
+    }
+
+    modalPelanggan.on('hidden.bs.modal', function () {
+        modalErrors.hide().html('');
+        formAddPelanggan[0].reset();
     });
 
-    // D. Validasi STOK (Kuantitas)
-    // Aturan: Hanya angka, Lebih dari 0, Maksimal 1.000
-    $('#stok').on('input', function() {
-        let field = $(this);
-        let rawVal = field.val().replace(/[^0-9]/g, ''); // Hapus non-angka
-        let maxLimit = 1000; // 1 Ribu
+    if (inputTanggal) inputTanggal.addEventListener('change', validateForm);
+    if (selectPelanggan.length) selectPelanggan.on('change', validateForm);
+    if (statusBayar) statusBayar.addEventListener('change', validateForm);
+    if (inputDP) inputDP.addEventListener('input', validateForm); 
 
-        if (field.val() !== rawVal) {
-            field.val(rawVal);
-        }
-
-        let numVal = parseInt(rawVal);
-        let btnSimpan = $('#btnSimpan'); // Pastikan tombol submit punya id="btnSimpan"
-
-        // Hapus error sebelumnya
-        field.removeClass('is-invalid');
-        let errorMsg = field.next('.invalid-feedback');
-        if(errorMsg.length) errorMsg.remove();
-
-        if (rawVal === '') return;
-
-        if (numVal < 1) {
-            // Validasi Min 1
-            field.addClass('is-invalid');
-            field.after('<div class="invalid-feedback">Stok harus lebih dari 0.</div>');
-            btnSimpan.prop('disabled', true);
-        } else if (numVal > maxLimit) {
-            // Validasi Max 1000
-            field.addClass('is-invalid');
-            field.after('<div class="invalid-feedback">Stok maksimal 1.000 unit.</div>');
-            btnSimpan.prop('disabled', true);
-        } else {
-            // Valid
-            btnSimpan.prop('disabled', false);
-        }
-    });
+    validateForm(); 
+}); 
 
 
-    // ===========================================
-    //           LOGIKA MODAL & FORM
-    // ===========================================
+// =======================================================
+// Fungsi-fungsi Keranjang (AM2 Soft Gold Styling)
+// =======================================================
 
-    // === FUNGSI MODAL TAMBAH ===
-    $('#btnTambahProduk').on('click', function () {
-        $('#formProduk').attr('action', BASE_URL + '/store');
-        $('#formMethod').val('POST');
-        $('#modalProdukLabel').text('Tambah Produk Baru');
-
-        // Kosongkan form
-        $('#formProduk')[0].reset();
-        
-        // Reset visual validasi
-        $('.is-invalid').removeClass('is-invalid');
-        $('.invalid-feedback').remove();
-        $('#btnSimpan').prop('disabled', false);
-
-        $('#kode_produk').prop('readonly', false);
-        
-        // Reset input gambar
-        $('#gambar-preview-container').hide();
-        $('#gambar-label').text('Pilih gambar...');
-        $('#gambar-help').text('Maks 2MB. Format: jpg, jpeg, png, webp.');
-    });
-
-    // === FUNGSI MODAL EDIT ===
-    $('#dataTableInventaris').on('click', '.btn-edit', function () {
-        // Ambil data dari atribut tombol
-        const id = $(this).data('id');
-        const kode = $(this).data('kode_produk');
-        const nama = $(this).data('nama');
-        const id_kategori = $(this).data('id_kategori');
-        const harga = $(this).data('harga');
-        const stok = $(this).data('stok');
-        const id_supplier = $(this).data('id_supplier');
-        const tanggal_masuk = $(this).data('tanggal_masuk');
-        const gambar = $(this).data('gambar');
-
-        // Reset visual validasi sebelum isi data
-        $('.is-invalid').removeClass('is-invalid');
-        $('.invalid-feedback').remove();
-        $('#btnSimpan').prop('disabled', false);
-
-        // Atur form untuk mode EDIT
-        $('#formProduk').attr('action', BASE_URL + '/update/' + id);
-        $('#formMethod').val('POST');
-        $('#modalProdukLabel').text('Edit Produk: ' + nama);
-
-        // Isi form
-        $('#kode_produk').val(kode); 
-        // Opsional: Jika edit tidak boleh ganti kode, uncomment baris bawah:
-        // $('#kode_produk').prop('readonly', true);
-
-        $('#nama_produk').val(nama);
-        $('#id_kategori').val(id_kategori);
-        $('#id_supplier').val(id_supplier);
-        $('#harga').val(harga);
-        $('#stok').val(stok);
-        $('#tanggal_masuk').val(tanggal_masuk);
-
-        // Gambar
-        $('#gambar_produk').val('');
-        $('#gambar-label').text('Ganti gambar (jika perlu)...');
-        $('#gambar-help').text('Maks 2MB. Kosongkan jika tidak ingin mengganti gambar.');
-
-        // Tampilkan gambar preview
-        if (gambar) {
-            $('#gambar-preview').attr('src', gambar);
-            $('#gambar-preview-container').show();
-        } else {
-            $('#gambar-preview-container').hide();
-        }
-    });
-
-    // === PREVIEW FILE UPLOAD ===
-    $('.custom-file-input').on('change', function (e) {
-        if (e.target.files.length > 0) {
-            var file = e.target.files[0];
-            var fileName = file.name;
-            
-            // Validasi Ukuran (2MB) di JS
-            if(file.size > 2 * 1024 * 1024) {
-                Swal.fire('Gagal', 'Ukuran file terlalu besar (Maks 2MB)', 'error');
-                $(this).val('');
-                $('.custom-file-label').text('Pilih gambar...');
-                return;
-            }
-
-            $(this).next('.custom-file-label').html(fileName);
-
-            var reader = new FileReader();
-            reader.onload = function (e) {
-                $('#gambar-preview').attr('src', e.target.result);
-                $('#gambar-preview-container').show();
+// Klik produk di GRID KIRI
+if (daftarProduk) {
+    daftarProduk.addEventListener('click', function (e) {
+        let item = e.target.closest('.produk-item');
+        if (item) {
+            const product = {
+                id: item.dataset.id,
+                nama: item.dataset.nama,
+                harga: parseFloat(item.dataset.harga),
+                stok: parseInt(item.dataset.stok),
+                qty: 1
             };
-            reader.readAsDataURL(file);
+            tambahKeKeranjang(product);
         }
     });
+}
 
-    // === RESET FORM SAAT MODAL DITUTUP ===
-    $('#modalProduk').on('hidden.bs.modal', function () {
-        $('#formProduk')[0].reset();
-        $('#gambar-preview-container').hide();
-        $('#gambar-label').text('Pilih gambar...');
-        
-        // Bersihkan pesan error
-        $('.is-invalid').removeClass('is-invalid');
-        $('.invalid-feedback').remove();
-        $('#btnSimpan').prop('disabled', false);
+// Tombol Reset
+if (btnReset) {
+    btnReset.addEventListener('click', function () {
+        Swal.fire({
+            title: 'Reset Transaksi?',
+            text: "Anda yakin ingin menghapus semua inputan transaksi?",
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#d33',
+            cancelButtonColor: '#606060',
+            confirmButtonText: 'Ya, Reset!',
+            cancelButtonText: 'Batal'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                cart = [];
+                updateKeranjang();
+
+                if (inputTanggal) inputTanggal.value = new Date().toISOString().split('T')[0];
+                if (selectPelanggan.length) selectPelanggan.val(null).trigger('change');
+
+                const selectMetodeBayar = document.getElementById('metode_bayar');
+                if (selectMetodeBayar) {
+                    selectMetodeBayar.value = selectMetodeBayar.options[0].value;
+                }
+
+                if (statusBayar) {
+                    statusBayar.value = statusBayar.options[0].value; 
+                    statusBayar.dispatchEvent(new Event('change'));
+                }
+
+                validateForm();
+                Swal.fire('Direset!', 'Semua inputan transaksi telah dikosongkan.', 'success');
+            }
+        });
     });
-});
+}
 
-// === KONFIRMASI DELETE (Fungsi Global) ===
-function confirmDelete(idProduk, deleteUrl) {
-    Swal.fire({
-        title: 'Anda Yakin?',
-        text: "Produk ini (ID: " + idProduk + ") akan dihapus permanen.",
-        icon: 'warning',
-        showCancelButton: true,
-        confirmButtonColor: '#d33',
-        cancelButtonColor: '#3085d6',
-        confirmButtonText: 'Ya, Hapus!',
-        cancelButtonText: 'Batal'
-    }).then((result) => {
-        if (result.isConfirmed) {
-            window.location.href = deleteUrl;
+// Status Bayar
+if (statusBayar) {
+    statusBayar.addEventListener('change', function () {
+        if (this.value === 'belum_lunas') {
+            if (inputDPDiv) inputDPDiv.style.display = 'block';
+            if (inputDP) inputDP.setAttribute('required', 'required');
+        } else {
+            if (inputDPDiv) inputDPDiv.style.display = 'none';
+            if (inputDP) {
+                inputDP.removeAttribute('required');
+                inputDP.value = '';
+            }
         }
+        validateForm(); 
     });
+}
+
+function tambahKeKeranjang(product) {
+    const itemAda = cart.find(item => String(item.id) === String(product.id));
+
+    if (itemAda) {
+        if (itemAda.qty < product.stok) {
+            itemAda.qty++;
+        } else {
+            Swal.fire({
+                icon: 'error',
+                title: 'Stok Tidak Cukup',
+                text: 'Stok produk ' + product.nama + ' tersisa ' + product.stok + ' pcs!'
+            });
+        }
+    } else {
+        if (product.stok > 0) {
+            cart.push(product);
+        } else {
+            Swal.fire({
+                icon: 'error',
+                title: 'Stok Habis',
+                text: 'Stok produk ' + product.nama + ' telah habis!'
+            });
+        }
+    }
+    updateKeranjang();
+}
+
+function updateKeranjang() {
+    if (!cartList) return;
+    cartList.innerHTML = '';
+
+    if (cart.length === 0) {
+        cartList.innerHTML = `
+            <div class="text-center py-5" id="cart-empty-state">
+                <i class="fas fa-shopping-basket fa-3x mb-2 text-gold opacity-50"></i>
+                <p class="text-muted mb-0" id="cart-empty-msg">Keranjang masih kosong</p>
+                <small class="text-muted">Klik produk di kiri atau scan SKU</small>
+            </div>
+        `;
+    } else {
+        cart.forEach(item => {
+            const itemDiv = document.createElement('div');
+            itemDiv.classList.add('p-2', 'mb-2', 'border', 'border-secondary', 'rounded', 'bg-dark');
+            const subtotal = item.harga * item.qty;
+
+            itemDiv.innerHTML = `
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <div class="flex-grow-1">
+                        <h6 class="mb-1 fw-bold text-light" style="font-size: 0.9rem;">
+                            <i class="fas fa-box me-1 text-gold"></i>
+                            ${item.nama}
+                        </h6>
+                        <small class="text-muted d-block mb-1">
+                            @ Rp ${number_format(item.harga)}
+                        </small>
+                        <small class="fw-bold text-gold">
+                            Subtotal: Rp ${number_format(subtotal)}
+                        </small>
+                    </div>
+                    <button type="button" class="btn btn-link text-danger p-0 border-0 ms-2" onclick="hapusDariKeranjang('${item.id}')">
+                        <i class="fas fa-trash-alt"></i>
+                    </button>
+                </div>
+                <div class="d-flex align-items-center justify-content-between pt-1 border-top border-secondary">
+                    <label class="mb-0 text-muted small">Kuantitas:</label>
+                    <div class="input-group input-group-sm" style="width: 110px;">
+                        <button class="btn btn-outline-warning btn-sm" type="button" onclick="ubahQty('${item.id}', 'kurang')">-</button>
+                        <input type="text" class="form-control form-control-sm text-center bg-black text-gold fw-bold border-secondary px-1" value="${item.qty}" readonly>
+                        <button class="btn btn-outline-warning btn-sm" type="button" onclick="ubahQty('${item.id}', 'tambah')">+</button>
+                    </div>
+                </div>
+            `;
+            cartList.appendChild(itemDiv);
+        });
+    }
+    hitungTotal();
+    validateForm(); 
+}
+
+function ubahQty(id, aksi) {
+    const item = cart.find(item => String(item.id) === String(id));
+    if (!item) return;
+
+    const produkEl = daftarProduk ? daftarProduk.querySelector(`.produk-item[data-id="${id}"]`) : null;
+    const stokAsli = produkEl ? parseInt(produkEl.dataset.stok) : item.stok;
+
+    if (aksi === 'tambah') {
+        if (item.qty < stokAsli) {
+            item.qty++;
+        } else {
+            Swal.fire({
+                icon: 'error',
+                title: 'Stok Tidak Cukup',
+                text: 'Stok tersisa hanya: ' + stokAsli,
+                timer: 1500,
+                showConfirmButton: false
+            });
+        }
+    } else if (aksi === 'kurang') {
+        if (item.qty > 1) {
+            item.qty--;
+        } else {
+            hapusDariKeranjang(id);
+            return;
+        }
+    }
+
+    updateKeranjang();
+}
+
+function hapusDariKeranjang(id) {
+    if (typeof Swal === 'function') {
+        Swal.fire({
+            title: 'Hapus Produk?',
+            text: "Hapus produk ini dari keranjang?",
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#d33',
+            cancelButtonColor: '#606060',
+            confirmButtonText: 'Ya, Hapus!',
+            cancelButtonText: 'Batal'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                cart = cart.filter(item => String(item.id) !== String(id));
+                updateKeranjang();
+            }
+        });
+    } else {
+        if (confirm('Hapus produk ini dari keranjang?')) {
+            cart = cart.filter(item => String(item.id) !== String(id));
+            updateKeranjang();
+        }
+    }
+}
+
+function hitungTotal() {
+    let total = 0;
+    cart.forEach(item => {
+        item.subtotal = item.harga * item.qty;
+        total += item.subtotal;
+    });
+    if (totalDisplay) totalDisplay.innerHTML = 'Rp ' + number_format(total);
+    if (totalHidden) totalHidden.value = total;
+    if (cartHidden) cartHidden.value = JSON.stringify(cart);
+}
+
+function number_format(number) {
+    return new Intl.NumberFormat('id-ID').format(number);
 }

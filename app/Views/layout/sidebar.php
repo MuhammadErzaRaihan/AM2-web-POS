@@ -113,6 +113,12 @@ $dashboardUrl = ($userRole === 'owner') ? base_url('owner/dashboard') : base_url
                             <p>Riwayat Penjualan</p>
                         </a>
                     </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="<?= base_url('karyawan/input_restok') ?>">
+                            <i class="fas fa-boxes me-2" style="color: #bfa75d;"></i>
+                            <span>Input Stok Masuk</span>
+                        </a>
+                    </li>
                 <?php endif; ?>
 
                 <?php if ($userRole === 'inventaris' || $userRole === 'gudang' || $userRole === 'owner'): ?>

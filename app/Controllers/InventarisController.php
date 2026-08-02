@@ -58,7 +58,6 @@ class InventarisController extends BaseController
         return view('dashboard_staff/dashboard_inventaris', $data);
     }
 
-
     /**
      * Menampilkan halaman utama inventaris (daftar produk)
      */
@@ -70,7 +69,7 @@ class InventarisController extends BaseController
 
         $data = [
             'title'      => 'Manajemen Inventaris',
-            'produk' => $produkModel->orderBy('id_produk', 'ASC')->findAll(),
+            'produk'     => $produkModel->orderBy('id_produk', 'ASC')->findAll(),
             'suppliers'  => $supplierModel->findAll(),
             'kategori'   => $kategoriModel->findAll(),
             'validation' => \Config\Services::validation()
@@ -86,48 +85,43 @@ class InventarisController extends BaseController
     {
         $produkModel = new \App\Models\ProdukModel();
 
+        // Longgarkan aturan panjang nama_produk & kode_produk agar mendukung varian
         $rules = [
-            'kode_produk'   => 'required|is_unique[produk.kode_produk]|alpha_numeric|max_length[10]',
-            'nama_produk'   => 'required|max_length[20]',
+            'kode_produk'   => 'required|is_unique[produk.kode_produk]|max_length[30]',
+            'nama_produk'   => 'required|max_length[100]', // Ditingkatkan ke 100 karakter
             'id_kategori'   => 'required|numeric',
             'id_supplier'   => 'required|numeric',
-            'harga'         => 'required|integer|greater_than[0]|less_than_equal_to[1000000000]',
-            'stok'          => 'required|integer|greater_than[0]|less_than_equal_to[1000]',
+            'harga'         => 'required|integer|greater_than[0]',
+            'stok'          => 'required|integer|greater_than_equal_to[0]', // Boleh 0
             'tanggal_masuk' => 'required|valid_date',
         ];
 
-        // 2. OPSI TAMBAHAN: Pesan Error Kustom (Agar bahasa Indonesia)
         $errors = [
             'kode_produk' => [
-                'required'      => 'Kode produk wajib diisi.',
-                'is_unique'     => 'Gagal! Kode produk ini sudah terdaftar.',
-                'alpha_numeric' => 'Kode produk hanya boleh berisi huruf dan angka (tanpa spasi/simbol).',
-                'max_length'    => 'Kode produk maksimal 10 karakter.'
+                'required'  => 'Kode SKU wajib diisi.',
+                'is_unique' => 'Gagal! Kode SKU ini sudah terdaftar.',
+                'max_length'=> 'Kode SKU maksimal 30 karakter.'
             ],
             'nama_produk' => [
-                'required'   => 'Nama produk wajib diisi.',
-                'max_length' => 'Nama produk maksimal 50 karakter.'
+                'required'   => 'Nama produk & varian wajib diisi.',
+                'max_length' => 'Nama produk & varian maksimal 100 karakter.'
             ],
             'harga' => [
-                'required' => 'Harga wajib diisi.',
-                'integer'  => 'Harga harus berupa angka bulat (tanpa titik/koma).',
-                'less_than' => 'Harga tidak boleh melebihi 1 Triliun.'
+                'required'     => 'Harga wajib diisi.',
+                'integer'      => 'Harga harus berupa angka bulat.',
+                'greater_than' => 'Harga harus lebih dari 0.'
             ],
             'stok' => [
-                'required'     => 'Stok wajib diisi.',
-                'integer'      => 'Stok harus berupa angka bulat.',
-                'greater_than' => 'Stok harus lebih dari 0.',
-                'less_than'    => 'Stok tidak boleh melebihi 1 Milyar.'
+                'required' => 'Stok wajib diisi.',
+                'integer'  => 'Stok harus berupa angka bulat.'
             ]
         ];
 
-        // Masukkan $errors ke dalam fungsi validate
         if (!$this->validate($rules, $errors)) {
-            log_message('debug', 'VALIDATION FAILED: ' . json_encode($this->validator->getErrors()));
+            $validationErrors = $this->validator->getErrors();
+            $firstError = reset($validationErrors);
 
-            // Mengirim error spesifik ke session agar bisa dipanggil di View
-            // withInput() penting agar isian form tidak hilang semua saat reload
-            return redirect()->to('/karyawan/inventaris')->withInput()->with('errors', $this->validator->getErrors());
+            return redirect()->back()->withInput()->with('error', 'Gagal Input: ' . $firstError);
         }
 
         $img = $this->request->getFile('gambar_produk');
@@ -150,9 +144,8 @@ class InventarisController extends BaseController
         ];
 
         $produkModel->insert($data);
-        session()->setFlashdata('success', 'Produk berhasil ditambahkan.');
 
-        return redirect()->back()->withInput()->with('errors', $this->validator->getErrors());
+        return redirect()->to('/karyawan/inventaris')->with('success', 'Produk / Varian baru berhasil ditambahkan!');
     }
 
     /**
@@ -163,12 +156,12 @@ class InventarisController extends BaseController
         $produkModel = new ProdukModel();
 
         $rules = [
-            'kode_produk'   => "required|alpha_numeric|max_length[10]|is_unique[produk.kode_produk,id_produk,{$id_produk}]",
-            'nama_produk'   => 'required|max_length[20]',
+            'kode_produk'   => "required|max_length[30]|is_unique[produk.kode_produk,id_produk,{$id_produk}]",
+            'nama_produk'   => 'required|max_length[100]',
             'id_kategori'   => 'required|numeric',
             'id_supplier'   => 'required|numeric',
-            'harga'         => 'required|integer|greater_than_equal_to[0]|less_than_equal_to[1000000000]',
-            'stok'          => 'required|integer|greater_than[0]|less_than_equal_to[1000]',
+            'harga'         => 'required|integer|greater_than_equal_to[0]',
+            'stok'          => 'required|integer|greater_than_equal_to[0]',
             'tanggal_masuk' => 'required|valid_date',
             'gambar_produk' => [
                 'label' => 'Foto Produk',
@@ -178,36 +171,12 @@ class InventarisController extends BaseController
             ],
         ];
 
-        $errors = [
-            'kode_produk' => [
-                'required'      => 'Kode produk wajib diisi.',
-                'is_unique'     => 'Gagal! Kode produk ini sudah terdaftar.',
-                'alpha_numeric' => 'Kode produk hanya boleh huruf dan angka.',
-                'max_length'    => 'Kode produk maksimal 10 karakter.'
-            ],
-            'nama_produk' => [
-                'required'   => 'Nama produk wajib diisi.',
-                'max_length' => 'Nama produk maksimal 50 karakter.'
-            ],
-            'stok' => [
-                'required'     => 'Stok wajib diisi.',
-                'integer'      => 'Stok harus berupa angka bulat.',
-                'greater_than' => 'Stok harus lebih dari 0.',
-                'less_than'    => 'Stok tidak boleh melebihi 1 Milyar.' // Pesan Error Baru
-            ],
-            'harga' => [
-                'integer' => 'Harga harus angka bulat.'
-            ]
-        ];
-
-        if (!$this->validate($rules, $errors)) {
-            // Mengirim pesan error spesifik pertama yang ditemukan
+        if (!$this->validate($rules)) {
             $validationErrors = $this->validator->getErrors();
             $firstError = reset($validationErrors);
-            return redirect()->to('karyawan/inventaris')->withInput()->with('error', 'Gagal Update: ' . $firstError);
+            return redirect()->back()->withInput()->with('error', 'Gagal Update: ' . $firstError);
         }
 
-        // --- Proses update database ke bawah tetap sama ---
         $produkLama = $produkModel->find($id_produk);
         if (!$produkLama) {
             return redirect()->to('/karyawan/inventaris')->with('error', 'Produk tidak ditemukan.');
@@ -225,7 +194,7 @@ class InventarisController extends BaseController
         }
 
         $data = [
-            'kode_produk'   => $this->request->getPost('kode_produk'),
+            'kode_produk'   => strtoupper($this->request->getPost('kode_produk')),
             'nama_produk'   => $this->request->getPost('nama_produk'),
             'id_kategori'   => $this->request->getPost('id_kategori'),
             'harga'         => $this->request->getPost('harga'),
@@ -236,7 +205,7 @@ class InventarisController extends BaseController
         ];
 
         $produkModel->update($id_produk, $data);
-        return redirect()->to('/karyawan/inventaris')->with('success', 'Produk berhasil diperbarui.');
+        return redirect()->to('/karyawan/inventaris')->with('success', 'Data produk / varian berhasil diperbarui.');
     }
 
     /**
@@ -300,29 +269,23 @@ class InventarisController extends BaseController
         $data = [
             'title'       => 'Restok Barang Supplier',
             'data_restok' => $restokModel->orderBy('id_restok', 'ASC')->findAll(),
-            'suppliers'   => $supplierModel->orderBy('nama_supplier', 'ASC')->findAll() // 🔹 tambahan penting
+            'suppliers'   => $supplierModel->orderBy('nama_supplier', 'ASC')->findAll()
         ];
 
         return view('inventaris/restok_supplier', $data);
     }
 
-
     /**
      * Menyimpan/Update data restok dari modal
-     */
-    /**
-     * Menyimpan/Update data restok dari modal (SUDAH DIPERBAIKI)
      */
     public function store_restok()
     {
         $restokModel = new RestokModel();
 
-        // validasi input
         $rules = [
             'nama_supplier' => 'required',
             'nama_barang'   => [
-                // Regex ini melarang huruf yang sama diulang 5x berturut-turut (misal: ppppp)
-                'rules'  => 'required|max_length[20]|regex_match[/^(?!.*(.)\1{4}).*$/]',
+                'rules'  => 'required|max_length[50]|regex_match[/^(?!.*(.)\1{4}).*$/]',
                 'errors' => [
                     'max_length'  => 'Nama barang maksimal 50 karakter.',
                     'regex_match' => 'Nama barang tidak valid (spam karakter).'
@@ -338,7 +301,6 @@ class InventarisController extends BaseController
         ];
 
         if (!$this->validate($rules)) {
-            // Jika validasi gagal, kembalikan error ke modal
             return redirect()->back()->withInput()->with('errors', $this->validator->getErrors());
         }
 
@@ -352,7 +314,6 @@ class InventarisController extends BaseController
             'qty'           => $qty,
             'harga_satuan'  => $harga,
             'total_harga'   => $total_fix,
-            // status inventaris ke owner
             'status'        => 'Menunggu',
             'status_owner'  => 'Menunggu',
         ];
@@ -360,11 +321,9 @@ class InventarisController extends BaseController
         $id_restok = $this->request->getPost('id_restok');
 
         if (empty($id_restok)) {
-            // INSERT baru
             $restokModel->insert($data);
             $message = 'Permintaan restok berhasil dibuat (Menunggu persetujuan owner).';
         } else {
-            // UPDATE
             $restokModel->update($id_restok, $data);
             $message = 'Data restok berhasil diperbarui.';
         }
@@ -427,19 +386,12 @@ class InventarisController extends BaseController
     {
         $supplierModel = new \App\Models\SupplierModel();
 
-        // 1. Definisi Rules
         $rules = [
-            // Batasi nama max 20 karakter
             'nama_supplier' => 'required|max_length[20]|is_unique[supplier.nama_supplier]',
-
-            // Batasi alamat max 50 karakter & Regex melarang @ # $ !
-            // ^[^@#$!]+$  => Artinya: Dari awal sampai akhir string TIDAK BOLEH ada karakter @, #, $, !
             'alamat'        => 'required|max_length[50]|regex_match[/^[^@#$!]+$/]',
-
             'no_telp'       => 'required|is_natural|max_length[12]'
         ];
 
-        // 2. Definisi Pesan Error Custom
         $errors = [
             'nama_supplier' => [
                 'required'   => 'Nama Supplier wajib diisi.',
@@ -449,7 +401,7 @@ class InventarisController extends BaseController
             'alamat' => [
                 'required'    => 'Alamat wajib diisi.',
                 'max_length'  => 'Alamat maksimal 50 karakter.',
-                'regex_match' => 'Alamat tidak boleh mengandung simbol @ # $ !' // Pesan error spesifik
+                'regex_match' => 'Alamat tidak boleh mengandung simbol @ # $ !'
             ],
             'no_telp' => [
                 'max_length' => 'No Telp maksimal 12 angka.'
@@ -476,7 +428,6 @@ class InventarisController extends BaseController
     {
         $supplierModel = new \App\Models\SupplierModel();
 
-        // Validasi Update (sama ketatnya)
         $rules = [
             'nama_supplier' => "required|max_length[20]|is_unique[supplier.nama_supplier,id_supplier,{$id_supplier}]",
             'alamat'        => 'required|max_length[50]|regex_match[/^[^@#$!]+$/]',
@@ -515,7 +466,6 @@ class InventarisController extends BaseController
         return redirect()->to('karyawan/inventaris/supplier');
     }
 
-
     public function delete_supplier($id_supplier)
     {
         $supplierModel = new SupplierModel();
@@ -526,10 +476,8 @@ class InventarisController extends BaseController
 
         $supplierModel->delete($id_supplier);
 
-        //kembali ke halaman data supplier (bukan kembali ke detail)
         return redirect()->to('karyawan/inventaris/supplier')->with('success', 'Supplier berhasil dihapus.');
     }
-
 
     public function detail_supplier($id_supplier)
     {
@@ -552,11 +500,10 @@ class InventarisController extends BaseController
     {
         if ($this->request->isAJAX()) {
             $kode = $this->request->getVar('kode_produk');
-            $id_produk = $this->request->getVar('id_produk'); // Tambahan: Tangkap ID
+            $id_produk = $this->request->getVar('id_produk');
 
             $produkModel = new \App\Models\ProdukModel();
 
-            // Logika: Cek kode, TAPI kecualikan produk yang sedang diedit (jika ada ID)
             if ($id_produk) {
                 $data = $produkModel->where('kode_produk', $kode)
                     ->where('id_produk !=', $id_produk)

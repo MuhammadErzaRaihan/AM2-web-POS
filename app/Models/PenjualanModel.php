@@ -24,66 +24,57 @@ class PenjualanModel extends Model
 
     protected $useTimestamps = false;
 
-
     /*
      * --------------------------------------------------------------------
-     * FUNGSI KUSTOM UNTUK JOIN
+     * FUNGSI KUSTOM UNTUK JOIN & DASHBOARD
      * --------------------------------------------------------------------
      */
 
-
-    /*
+    /**
      * Mengambil semua riwayat penjualan dengan data pelanggan dan user.
+     * Menggunakan groupBy untuk mencegah duplikasi jika ada join tambahan.
      */
     public function getRiwayatPenjualan()
     {
         return $this->db->table('penjualan')
             ->select('penjualan.*, pelanggan.nama_pelanggan, user.username')
-
-            // JOIN ke tabel pelanggan (LEFT JOIN agar data penjualan tetap tampil meski pelanggan null)
             ->join('pelanggan', 'pelanggan.id_pelanggan = penjualan.id_pelanggan', 'left')
-
-            // JOIN ke tabel user (LEFT JOIN agar data penjualan tetap tampil meski user null)
             ->join('user', 'user.id_user = penjualan.id_user', 'left')
-
-            // urut berdasarkan tanggal terbaru
+            ->groupBy('penjualan.id_penjualan')
             ->orderBy('penjualan.tanggal', 'DESC') 
+            ->orderBy('penjualan.id_penjualan', 'DESC')
             ->get()
             ->getResultArray(); 
     }
 
-    /*
+    /**
      * Mengambil SATU data penjualan spesifik dengan data pelanggan dan user.
-     * fitur edit*
      */
     public function getPenjualanById($id_penjualan)
     {
         return $this->db->table('penjualan')
             ->select('penjualan.*, pelanggan.nama_pelanggan, user.username')
-
             ->join('pelanggan', 'pelanggan.id_pelanggan = penjualan.id_pelanggan', 'left')
             ->join('user', 'user.id_user = penjualan.id_user', 'left')
-
             ->where('penjualan.id_penjualan', $id_penjualan) 
-
             ->get()
             ->getRowArray(); 
     }
 
-    /*
-     * Mengambil data ringkasan untuk Dashboard Karyawan.
+    /**
+     * Mengambil data ringkasan untuk Dashboard Karyawan / Kasir.
      */
     public function getDashboardData()
     {
-        $today = date('Y-m-d');
+        $today   = date('Y-m-d');
         $id_user = session()->get('user_id');
 
-        // transaksi hari ini
+        // 1. Transaksi Hari Ini
         $penjualan_hari_ini = $this->where('tanggal', $today)
             ->where('id_user', $id_user)
             ->countAllResults();
 
-        // omzet Hari Ini
+        // 2. Omzet Hari Ini
         $omzet_hari_ini = $this->selectSum('total', 'total_omzet')
             ->where('tanggal', $today)
             ->where('id_user', $id_user)
@@ -91,7 +82,7 @@ class PenjualanModel extends Model
             ->getRow()
             ->total_omzet;
 
-        // produk terjual hari ini (Total Qty dari detail)
+        // 3. Produk Terjual Hari Ini (Total Qty dari detail)
         $db = \Config\Database::connect();
         $produk_terjual_hari_ini = $db->table('detail_penjualan as dp')
             ->join('penjualan as p', 'p.id_penjualan = dp.id_penjualan')
@@ -102,20 +93,20 @@ class PenjualanModel extends Model
             ->getRow()
             ->total_qty;
 
-        // 5 transaksi terakhir
+        // 4. 5 Transaksi Terakhir (Memastikan unik dengan groupBy)
         $transaksi_terakhir = $this
             ->select('penjualan.*, pelanggan.nama_pelanggan')
             ->join('pelanggan', 'pelanggan.id_pelanggan = penjualan.id_pelanggan', 'left')
             ->where('penjualan.id_user', $id_user)
+            ->groupBy('penjualan.id_penjualan')
             ->orderBy('penjualan.id_penjualan', 'DESC')
             ->limit(5)
             ->get()
             ->getResultArray();
 
-        // panggil data chart
+        // 5. Data Chart 7 Hari Terakhir
         $chart_data = $this->getChartDataLast7Days();
 
-        // Kembalikan semua data sebagai array
         return [
             'penjualan_hari_ini'      => $penjualan_hari_ini,
             'omzet_hari_ini'          => $omzet_hari_ini ?? 0,
@@ -126,26 +117,26 @@ class PenjualanModel extends Model
         ];
     }
 
+    /**
+     * Mendapatkan data omzet 7 hari terakhir untuk grafik.
+     */
     public function getChartDataLast7Days()
     {
         $id_user = session()->get('user_id');
-        $labels = [];
-        $data = [];
+        $labels  = [];
+        $data    = [];
 
-        // buat array 7 tanggal terakhir 
         for ($i = 6; $i >= 0; $i--) {
-            $date = date('Y-m-d', strtotime("-$i days"));
+            $date     = date('Y-m-d', strtotime("-$i days"));
             $labels[] = date('d M', strtotime($date)); 
 
-            // ambil data dari DB untuk tanggal tsb
             $query = $this->selectSum('total', 'total_omzet')
                 ->where('tanggal', $date)
                 ->where('id_user', $id_user)
                 ->get()
                 ->getRow();
 
-            // 3. masukkan datanya (atau 0 jika tidak ada penjualan)
-            $data[] = ($query->total_omzet) ? (float)$query->total_omzet : 0;
+            $data[] = ($query && $query->total_omzet) ? (float)$query->total_omzet : 0;
         }
 
         return [

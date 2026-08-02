@@ -72,6 +72,8 @@ $routes->group('/', ['filter' => 'auth'], static function ($routes) {
         $routes->post('update_penjualan/(:num)', 'PenjualanController::update_penjualan/$1');
         $routes->get('delete_penjualan/(:num)', 'PenjualanController::delete_penjualan/$1');
         $routes->get('detail_penjualan/(:num)', 'PenjualanController::detail_penjualan/$1');
+        $routes->get('input_restok', 'PenjualanController::input_restok');
+        $routes->post('store_restok', 'PenjualanController::store_restok');
 
         // Rute AJAX
         $routes->get('search_pelanggan', 'PenjualanController::searchPelanggan');
