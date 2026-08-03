@@ -14,9 +14,6 @@ use App\Models\RestokModel;
 
 class PenjualanController extends BaseController
 {
-    /**
-     * Dashboard khusus untuk role Penjualan.
-     */
     public function dashboard()
     {
         $penjualanModel = new PenjualanModel();
@@ -37,9 +34,6 @@ class PenjualanController extends BaseController
         return redirect()->to('karyawan/input_penjualan');
     }
 
-    /**
-     * Menampilkan riwayat transaksi penjualan.
-     */
     public function riwayat_penjualan()
     {
         $penjualanModel = new PenjualanModel();
@@ -52,26 +46,22 @@ class PenjualanController extends BaseController
         return view('penjualan/riwayat_penjualan', $data);
     }
 
-    /**
-     * Menampilkan Halaman POS Kasir dengan data Produk & Kategori lengkap.
-     */
     public function input_penjualan()
     {
-        $produkModel   = new ProdukModel();
-        $kategoriModel = new KategoriModel();
+        $produkModel    = new ProdukModel();
+        $kategoriModel  = new KategoriModel();
+        $pelangganModel = new PelangganModel();
 
         $data = [
-            'title'    => 'Input Transaksi Penjualan',
-            'produk'   => $produkModel->where('stok >', 0)->orderBy('nama_produk', 'ASC')->findAll(),
-            'kategori' => $kategoriModel->orderBy('nama_kategori', 'ASC')->findAll()
+            'title'     => 'Input Transaksi Penjualan',
+            'produk'    => $produkModel->where('stok >', 0)->orderBy('nama_produk', 'ASC')->findAll(),
+            'kategori'  => $kategoriModel->orderBy('nama_kategori', 'ASC')->findAll(),
+            'pelanggan' => $pelangganModel->orderBy('id_pelanggan', 'ASC')->findAll()
         ];
 
         return view('penjualan/input_transaksi', $data);
     }
 
-    /**
-     * Memproses dan menyimpan transaksi penjualan dari POS Kasir.
-     */
     public function store_penjualan()
     {
         $db = \Config\Database::connect();
@@ -81,53 +71,22 @@ class PenjualanController extends BaseController
         $cartItems   = $this->request->getPost('cart_items');
         $idPelanggan = $this->request->getPost('id_pelanggan');
         $tanggal     = $this->request->getPost('tanggal');
-        $note        = $this->request->getPost('note'); 
 
-        $rules = [
-            'tanggal'      => 'required|valid_date',
-            'id_pelanggan' => 'required|numeric|greater_than[0]',
-            'status_bayar' => 'required|in_list[lunas,belum_lunas]',
-            'cart_items'   => 'required|min_length[3]',
-            'note' => [
-                'label'  => 'Catatan',
-                'rules'  => 'permit_empty|regex_match[/^[a-zA-Z0-9 ]+$/]',
-                'errors' => [
-                    'regex_match' => 'Catatan tidak boleh mengandung karakter spesial (simbol).'
-                ]
-            ],
-            'jumlah_dp' => [
-                'label'  => 'Jumlah DP',
-                'rules'  => 'permit_empty|integer|greater_than_equal_to[0]|less_than_equal_to[1000000000]',
-                'errors' => [
-                    'integer'               => 'Jumlah DP harus berupa angka bulat tanpa titik atau koma.',
-                    'less_than_equal_to'    => 'Jumlah DP maksimal Rp 1.000.000.000.',
-                    'greater_than_equal_to' => 'Jumlah DP tidak boleh negatif.'
-                ]
-            ]
-        ];
+        if (empty($cartItems) || $cartItems == '[]') {
+            return redirect()->back()->withInput()->with('error', 'Keranjang belanja tidak boleh kosong.');
+        }
 
-        $messages = [
-            'tanggal.required'      => 'Tanggal transaksi wajib diisi.',
-            'id_pelanggan.required' => 'Pelanggan wajib dipilih.',
-            'cart_items.min_length' => 'Keranjang belanja tidak boleh kosong.',
-        ];
-
-        if (!$this->validate($rules, $messages)) {
-            return redirect()->back()->withInput()->with('error', $this->validator->listErrors());
+        if (empty($idPelanggan)) {
+            return redirect()->back()->withInput()->with('error', 'Pelanggan wajib dipilih.');
         }
 
         $jumlahDP = (float) ($jumlahDP ?? 0);
-
-        if (empty($cartItems) || $cartItems == '[]') {
-            return redirect()->back()->with('error', 'Keranjang belanja tidak boleh kosong.');
-        }
 
         $db->transStart();
 
         try {
             $penjualanModel = new PenjualanModel();
             $detailModel    = new DetailPenjualanModel();
-            $produkModel    = new ProdukModel();
             $keuanganModel  = new KeuanganModel();
 
             $totalHarga      = $this->request->getPost('total_belanja');
@@ -140,7 +99,7 @@ class PenjualanController extends BaseController
                 'status_pembayaran' => $statusBayarEnum,
                 'metode_pembayaran' => $metodeBayar,
                 'jumlah_dp'         => ($statusBayarEnum == 'Lunas') ? 0 : $jumlahDP,
-                'id_user'           => session()->get('user_id'),
+                'id_user'           => session()->get('user_id') ?? 1,
                 'id_pelanggan'      => $idPelanggan,
             ];
 
@@ -151,8 +110,8 @@ class PenjualanController extends BaseController
             $dataDetailBatch = [];
 
             foreach ($items as $item) {
-                $qty = (int)($item['qty'] ?? 0);
-                $subtotal = (float)($item['subtotal'] ?? 0);
+                $qty          = (int)($item['qty'] ?? 0);
+                $subtotal     = (float)($item['subtotal'] ?? 0);
                 $harga_satuan = ($qty > 0) ? $subtotal / $qty : 0;
 
                 $dataDetailBatch[] = [
@@ -162,7 +121,10 @@ class PenjualanController extends BaseController
                     'harga_satuan' => $harga_satuan
                 ];
 
-                $produkModel->kurangiStok($item['id'], $qty);
+                $db->table('produk')
+                   ->where('id_produk', $item['id'])
+                   ->set('stok', 'stok - ' . $qty, false)
+                   ->update();
             }
 
             if (!empty($dataDetailBatch)) {
@@ -178,7 +140,7 @@ class PenjualanController extends BaseController
                     'pemasukan'   => $jumlah_dibayar,
                     'pengeluaran' => 0,
                     'tipe'        => ($statusBayarEnum == 'Lunas') ? 'Pemasukan' : 'DP',
-                    'id_user'     => session()->get('user_id')
+                    'id_user'     => session()->get('user_id') ?? 1
                 ]);
             }
 
@@ -188,13 +150,10 @@ class PenjualanController extends BaseController
         } catch (\Exception $e) {
             $db->transRollback();
             log_message('error', 'Error di store_penjualan: ' . $e->getMessage());
-            return redirect()->to('/karyawan/input_penjualan')->with('error', 'Error: ' . $e->getMessage());
+            return redirect()->to('/karyawan/input_penjualan')->with('error', 'Gagal memproses transaksi: ' . $e->getMessage());
         }
     }
 
-    /**
-     * Menampilkan form edit transaksi penjualan.
-     */
     public function edit_penjualan(int $id_penjualan)
     {
         $penjualanModel = new PenjualanModel();
@@ -206,9 +165,6 @@ class PenjualanController extends BaseController
 
         if (!$penjualan) {
             return redirect()->to('karyawan/riwayat_penjualan')->with('error', 'Transaksi tidak ditemukan.');
-        }
-        if ($penjualan['status_pembayaran'] == 'Lunas') {
-            return redirect()->to('karyawan/riwayat_penjualan')->with('error', 'Transaksi lunas tidak dapat diedit.');
         }
 
         $total_tagihan = (float) $penjualan['total'];
@@ -251,9 +207,6 @@ class PenjualanController extends BaseController
         return view('penjualan/edit_transaksi', $data);
     }
 
-    /**
-     * Memperbarui transaksi penjualan.
-     */
     public function update_penjualan($id_penjualan)
     {
         $db = \Config\Database::connect();
@@ -275,20 +228,6 @@ class PenjualanController extends BaseController
         $tanggal_form          = $this->request->getPost('tanggal');
         $id_pelanggan_form     = $this->request->getPost('id_pelanggan');
 
-        $rulesUpdate = [
-            'jumlah_dp' => [
-                'label'  => 'Jumlah Bayar/Pelunasan',
-                'rules'  => 'permit_empty|integer|less_than_equal_to[1000000000]|greater_than_equal_to[0]',
-                'errors' => [
-                    'integer' => 'Jumlah bayar harus angka bulat.',
-                ]
-            ]
-        ];
-
-        if (!$this->validate($rulesUpdate)) {
-            return redirect()->back()->withInput()->with('error', $this->validator->listErrors());
-        }
-
         $sudah_dibayar_sebelumnya = (float) $penjualan['jumlah_dp'];
         $total_dibayar_sekarang   = $sudah_dibayar_sebelumnya + $jumlah_pelunasan_baru;
         $statusBayarEnum          = 'Belum Lunas';
@@ -301,10 +240,6 @@ class PenjualanController extends BaseController
                 $jumlah_pelunasan_baru = $sisa_seharusnya;
             }
             $total_dibayar_sekarang = $total_belanja_baru;
-        }
-
-        if (empty($cart_items) || $cart_items == '[]') {
-            return redirect()->back()->withInput()->with('error', 'Keranjang tidak boleh kosong.');
         }
 
         $db->transStart();
@@ -346,10 +281,7 @@ class PenjualanController extends BaseController
             ]);
 
             if ($jumlah_pelunasan_baru > 0) {
-                $tipeKeuangan = 'Pelunasan';
-                if ($statusBayarEnum == 'Lunas') {
-                    $tipeKeuangan = ($sudah_dibayar_sebelumnya > 0) ? 'Pelunasan' : 'Pemasukan';
-                }
+                $tipeKeuangan = ($statusBayarEnum == 'Lunas') ? (($sudah_dibayar_sebelumnya > 0) ? 'Pelunasan' : 'Pemasukan') : 'Pelunasan';
 
                 $keuanganModel->insert([
                     'tanggal'     => $tanggal_form,
@@ -357,7 +289,7 @@ class PenjualanController extends BaseController
                     'pemasukan'   => $jumlah_pelunasan_baru,
                     'pengeluaran' => 0,
                     'tipe'        => $tipeKeuangan,
-                    'id_user'     => session()->get('user_id')
+                    'id_user'     => session()->get('user_id') ?? 1
                 ]);
             }
 
@@ -370,9 +302,6 @@ class PenjualanController extends BaseController
         }
     }
 
-    /**
-     * Menampilkan detail transaksi.
-     */
     public function detail_penjualan($id_penjualan)
     {
         $penjualanModel = new PenjualanModel();
@@ -389,9 +318,6 @@ class PenjualanController extends BaseController
         return view('penjualan/detail_penjualan', $data);
     }
 
-    /**
-     * Menghapus transaksi penjualan dan mengembalikan stok.
-     */
     public function delete_penjualan($id_penjualan)
     {
         $penjualanModel = new PenjualanModel();
@@ -428,11 +354,8 @@ class PenjualanController extends BaseController
         }
     }
 
-    // --- METODE INPUT RESTOK BARANG MASUK DARI KASIR ---
-
     /**
-     * Halaman Input Stok Barang Masuk oleh Kasir.
-     * Mengatasi Error 404 pada Rute input_restok!
+     * Halaman Input Stok Barang Masuk Kasir (Memperbaiki Error 404 input_restok)
      */
     public function input_restok()
     {
@@ -450,9 +373,6 @@ class PenjualanController extends BaseController
         return view('inventaris/input_inventaris', $data);
     }
 
-    /**
-     * Memproses tambah stok produk oleh kasir.
-     */
     public function store_restok()
     {
         $restokModel = new RestokModel();
@@ -474,7 +394,7 @@ class PenjualanController extends BaseController
             'jumlah'      => $jumlah,
             'id_supplier' => $id_supplier,
             'tanggal'     => date('Y-m-d H:i:s'),
-            'id_user'     => session()->get('user_id'),
+            'id_user'     => session()->get('user_id') ?? 1,
             'status'      => 'Selesai'
         ]);
 
@@ -482,16 +402,9 @@ class PenjualanController extends BaseController
 
         $db->transComplete();
 
-        if ($db->transStatus() === false) {
-            return redirect()->back()->with('error', 'Gagal menambah stok produk.');
-        }
-
         return redirect()->back()->with('success', 'Stok produk berhasil ditambahkan!');
     }
 
-    /**
-     * Memproses tambah produk baru langsung dari kasir.
-     */
     public function store_produk_kasir()
     {
         $produkModel = new ProdukModel();
@@ -522,15 +435,60 @@ class PenjualanController extends BaseController
         return redirect()->back()->with('error', 'Gagal menambahkan produk baru.');
     }
 
-    // --- FUNGSI AJAX ---
+    public function addPelanggan()
+    {
+        $rules = [
+            'nama_pelanggan' => [
+                'label'  => 'Nama Pelanggan',
+                'rules'  => 'required|min_length[2]|max_length[50]',
+                'errors' => [
+                    'required' => 'Nama pelanggan wajib diisi.'
+                ]
+            ],
+            'no_hp' => [
+                'label'  => 'No. HP',
+                'rules'  => 'required|min_length[6]|max_length[20]',
+                'errors' => [
+                    'required' => 'Nomor HP wajib diisi.'
+                ]
+            ],
+            'alamat' => [
+                'label'  => 'Alamat',
+                'rules'  => 'permit_empty|max_length[100]',
+            ],
+        ];
 
-    /**
-     * Pencarian Produk AJAX untuk Select2 Kasir.
-     */
+        if (!$this->validate($rules)) {
+            return $this->response->setStatusCode(400)->setJSON([
+                'status' => 'error',
+                'errors' => $this->validator->getErrors()
+            ]);
+        }
+
+        $pelangganModel = new PelangganModel();
+
+        $data = [
+            'nama_pelanggan' => $this->request->getPost('nama_pelanggan'),
+            'no_hp'          => $this->request->getPost('no_hp'),
+            'alamat'         => $this->request->getPost('alamat') ?: '-',
+        ];
+
+        $idPelangganBaru = $pelangganModel->insert($data);
+
+        return $this->response->setJSON([
+            'status'  => 'success',
+            'message' => 'Pelanggan baru berhasil ditambahkan!',
+            'data'    => [
+                'id'   => $idPelangganBaru,
+                'text' => $data['nama_pelanggan'] . ' (' . $data['no_hp'] . ')'
+            ]
+        ]);
+    }
+
     public function searchProduk()
     {
         $produkModel = new ProdukModel();
-        $term = $this->request->getGet('term');
+        $term = $this->request->getGet('q') ?? $this->request->getGet('term');
 
         if ($term) {
             $data = $produkModel
@@ -559,13 +517,10 @@ class PenjualanController extends BaseController
         return $this->response->setJSON(['results' => $results]);
     }
 
-    /**
-     * Pencarian Pelanggan AJAX untuk Select2 Kasir.
-     */
     public function searchPelanggan()
     {
         $pelangganModel = new PelangganModel();
-        $term = $this->request->getGet('term');
+        $term = $this->request->getGet('q') ?? $this->request->getGet('term');
 
         if ($term) {
             $data = $pelangganModel
@@ -587,63 +542,5 @@ class PenjualanController extends BaseController
         }
 
         return $this->response->setJSON(['results' => $results]);
-    }
-
-    /**
-     * Tambah Pelanggan Baru via AJAX Modal.
-     */
-    public function addPelanggan()
-    {
-        $rules = [
-            'nama_pelanggan' => [
-                'label'  => 'Nama Pelanggan',
-                'rules'  => 'required|min_length[2]|max_length[50]',
-                'errors' => [
-                    'required'   => 'Nama pelanggan wajib diisi.',
-                    'min_length' => 'Nama pelanggan minimal 2 karakter.'
-                ]
-            ],
-            'no_hp' => [
-                'label'  => 'No. HP',
-                'rules'  => 'required|min_length[8]|max_length[15]|numeric',
-                'errors' => [
-                    'required' => 'Nomor HP wajib diisi.',
-                    'numeric'  => 'Nomor HP hanya boleh berisi angka.'
-                ]
-            ],
-            'alamat' => [
-                'label'  => 'Alamat',
-                'rules'  => 'required|max_length[100]',
-                'errors' => [
-                    'required' => 'Alamat wajib diisi.'
-                ]
-            ],
-        ];
-
-        if (!$this->validate($rules)) {
-            return $this->response->setStatusCode(400)->setJSON([
-                'status' => 'error',
-                'errors' => $this->validator->getErrors()
-            ]);
-        }
-
-        $pelangganModel = new PelangganModel();
-
-        $data = [
-            'nama_pelanggan' => $this->request->getPost('nama_pelanggan'),
-            'no_hp'          => $this->request->getPost('no_hp'),
-            'alamat'         => $this->request->getPost('alamat'),
-        ];
-
-        $idPelangganBaru = $pelangganModel->insert($data);
-
-        return $this->response->setJSON([
-            'status'  => 'success',
-            'message' => 'Pelanggan baru berhasil ditambahkan!',
-            'data'    => [
-                'id'   => $idPelangganBaru,
-                'text' => $data['nama_pelanggan'] . ' (' . $data['no_hp'] . ')'
-            ]
-        ]);
     }
 }

@@ -75,7 +75,7 @@ class KeuanganController extends BaseController
     public function index()
     {
         // [PERBAIKAN] Arahkan ke rute 'karyawan/'
-        return redirect()->to('karyawan/keuangan');
+        return redirect()->to('karyawan/keuangan/dashboard');
     }
 
     public function pemasukan()

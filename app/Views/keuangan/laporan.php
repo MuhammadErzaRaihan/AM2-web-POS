@@ -9,7 +9,7 @@
             <h3 class="font-weight-bold text-gold mb-1">
                 <i class="fas fa-calculator me-2"></i> Rekap Laba Rugi & Proteksi Modal Belanja
             </h3>
-            <p class="text-muted small mb-0">Kalkulasi modal restok, HPP barang terjual, biaya operasional, dan arus kas bersih bulanan AM2 Vapestore.</p>
+            <p class="text-light opacity-75 small mb-0">Kalkulasi modal restok, HPP barang terjual, biaya operasional, dan arus kas bersih bulanan AM2 Vapestore.</p>
         </div>
         <div class="d-flex flex-wrap gap-2 align-items-center">
             <button class="btn btn-outline-info btn-sm px-3" data-bs-toggle="modal" data-bs-target="#modalTambahOpex">
@@ -29,7 +29,7 @@
         <div class="card-body p-3">
             <form action="" method="get" class="row g-3 align-items-end" id="filterLaporanForm">
                 <div class="col-12 col-md-4">
-                    <label class="form-label text-muted small mb-1">Pilih Bulan Laporan</label>
+                    <label class="form-label text-light small mb-1">Pilih Bulan Laporan</label>
                     <select name="bulan" id="filterBulan" class="form-select bg-black border-secondary text-light">
                         <option value="1">Januari</option>
                         <option value="2">Februari</option>
@@ -46,7 +46,7 @@
                     </select>
                 </div>
                 <div class="col-12 col-md-4">
-                    <label class="form-label text-muted small mb-1">Tahun Laporan</label>
+                    <label class="form-label text-light small mb-1">Tahun Laporan</label>
                     <select name="tahun" id="filterTahun" class="form-select bg-black border-secondary text-light">
                         <option value="2025">2025</option>
                         <option value="2026" selected>2026</option>
@@ -72,13 +72,13 @@
                 <h5 class="text-success font-weight-bold mb-1" id="statusTitle">
                     STATUS KAS TOKO: SURPLUS (AMAN)
                 </h5>
-                <p class="text-muted small mb-0" id="statusDesc">
-                    Total omset penjualan bulan ini mencukupi untuk menutup modal restok barang baru dan biaya operasional. Modal belanja utama Anda <strong>AMAN & TIDAK MINUS</strong>.
+                <p class="text-light opacity-75 small mb-0" id="statusDesc">
+                    Total omset penjualan bulan ini mencukupi untuk menutup modal restok barang baru dan biaya operasional. Modal belanja utama Anda <strong class="text-white">AMAN & TIDAK MINUS</strong>.
                 </p>
             </div>
         </div>
         <div class="text-end ms-auto">
-            <span class="text-muted small d-block">Sisa Net Cash Flow Bulan Ini:</span>
+            <span class="text-light opacity-75 small d-block">Sisa Net Cash Flow Bulan Ini:</span>
             <h3 class="text-gold font-weight-bold mb-0" id="netCashflowValue">+ Rp 8.450.000</h3>
         </div>
     </div>
@@ -90,13 +90,13 @@
             <div class="card border-0 bg-dark shadow-sm h-100 position-relative overflow-hidden">
                 <div class="card-body p-3">
                     <div class="d-flex justify-content-between align-items-center mb-2">
-                        <span class="text-uppercase small text-muted font-weight-bold">1. Total Omset (Gross)</span>
+                        <span class="text-uppercase small text-light opacity-75 font-weight-bold">1. Total Omset (Gross)</span>
                         <div class="rounded-circle bg-gold bg-opacity-10 p-2 text-gold">
                             <i class="fas fa-cash-register"></i>
                         </div>
                     </div>
                     <h4 class="text-gold font-weight-bold mb-1" id="statOmset">Rp 48.500.000</h4>
-                    <small class="text-muted">342 Transaksi Selesai</small>
+                    <small class="text-light opacity-75">342 Transaksi Selesai</small>
                 </div>
                 <div class="position-absolute bottom-0 start-0 end-0 bg-gold" style="height: 3px;"></div>
             </div>
@@ -107,13 +107,13 @@
             <div class="card border-0 bg-dark shadow-sm h-100 position-relative overflow-hidden">
                 <div class="card-body p-3">
                     <div class="d-flex justify-content-between align-items-center mb-2">
-                        <span class="text-uppercase small text-muted font-weight-bold">2. HPP Barang Terjual</span>
+                        <span class="text-uppercase small text-light opacity-75 font-weight-bold">2. HPP Barang Terjual</span>
                         <div class="rounded-circle bg-info bg-opacity-10 p-2 text-info">
                             <i class="fas fa-boxes"></i>
                         </div>
                     </div>
                     <h4 class="text-light font-weight-bold mb-1" id="statHPP">Rp 35.800.000</h4>
-                    <small class="text-muted">Modal dasar item terpakai</small>
+                    <small class="text-light opacity-75">Modal dasar item terpakai</small>
                 </div>
                 <div class="position-absolute bottom-0 start-0 end-0 bg-info" style="height: 3px;"></div>
             </div>
@@ -124,13 +124,13 @@
             <div class="card border-0 bg-dark shadow-sm h-100 position-relative overflow-hidden">
                 <div class="card-body p-3">
                     <div class="d-flex justify-content-between align-items-center mb-2">
-                        <span class="text-uppercase small text-muted font-weight-bold">3. Modal Belanja Stok</span>
+                        <span class="text-uppercase small text-light opacity-75 font-weight-bold">3. Modal Belanja Stok</span>
                         <div class="rounded-circle bg-warning bg-opacity-10 p-2 text-warning">
                             <i class="fas fa-truck-loading"></i>
                         </div>
                     </div>
                     <h4 class="text-warning font-weight-bold mb-1" id="statBelanjaStok">Rp 22.000.000</h4>
-                    <small class="text-muted">Total restok dari supplier</small>
+                    <small class="text-light opacity-75">Total restok dari supplier</small>
                 </div>
                 <div class="position-absolute bottom-0 start-0 end-0 bg-warning" style="height: 3px;"></div>
             </div>
@@ -141,13 +141,13 @@
             <div class="card border-0 bg-dark shadow-sm h-100 position-relative overflow-hidden">
                 <div class="card-body p-3">
                     <div class="d-flex justify-content-between align-items-center mb-2">
-                        <span class="text-uppercase small text-muted font-weight-bold">4. Biaya Operasional</span>
+                        <span class="text-uppercase small text-light opacity-75 font-weight-bold">4. Biaya Operasional</span>
                         <div class="rounded-circle bg-danger bg-opacity-10 p-2 text-danger">
                             <i class="fas fa-file-invoice-dollar"></i>
                         </div>
                     </div>
                     <h4 class="text-danger font-weight-bold mb-1" id="statOpEx">Rp 5.250.000</h4>
-                    <small class="text-muted">Gaji, Listrik, WiFi, Sewa</small>
+                    <small class="text-light opacity-75">Gaji, Listrik, WiFi, Sewa</small>
                 </div>
                 <div class="position-absolute bottom-0 start-0 end-0 bg-danger" style="height: 3px;"></div>
             </div>
@@ -158,7 +158,7 @@
             <div class="card border-0 bg-dark shadow-sm h-100 position-relative overflow-hidden">
                 <div class="card-body p-3">
                     <div class="d-flex justify-content-between align-items-center mb-2">
-                        <span class="text-uppercase small text-muted font-weight-bold">5. Laba Bersih Net</span>
+                        <span class="text-uppercase small text-light opacity-75 font-weight-bold">5. Laba Bersih Net</span>
                         <div class="rounded-circle bg-success bg-opacity-10 p-2 text-success">
                             <i class="fas fa-chart-line"></i>
                         </div>
@@ -187,11 +187,11 @@
                         <table class="table table-dark table-borderless align-middle mb-0">
                             <tbody>
                                 <tr>
-                                    <td class="text-muted">Total Omset Penjualan Kotor (A)</td>
+                                    <td class="text-light opacity-75">Total Omset Penjualan Kotor (A)</td>
                                     <td class="text-end font-weight-bold text-light">Rp 48.500.000</td>
                                 </tr>
                                 <tr>
-                                    <td class="text-muted">Modal HPP Barang Terjual (B)</td>
+                                    <td class="text-light opacity-75">Modal HPP Barang Terjual (B)</td>
                                     <td class="text-end font-weight-bold text-danger">- Rp 35.800.000</td>
                                 </tr>
                                 <tr class="border-top border-secondary">
@@ -199,7 +199,7 @@
                                     <td class="text-end font-weight-bold text-gold fs-5">Rp 12.700.000</td>
                                 </tr>
                                 <tr>
-                                    <td class="text-muted">Biaya Operasional Toko / OpEx (C)</td>
+                                    <td class="text-light opacity-75">Biaya Operasional Toko / OpEx (C)</td>
                                     <td class="text-end font-weight-bold text-danger">- Rp 5.250.000</td>
                                 </tr>
                                 <tr class="border-top border-secondary">
@@ -209,7 +209,7 @@
                                 <tr class="bg-black rounded">
                                     <td class="p-3">
                                         <strong class="text-warning d-block"><i class="fas fa-shopping-cart me-1"></i> Pengeluaran Belanja Restok Stok Baru (D)</strong>
-                                        <small class="text-muted">Kas keluar aktual untuk pembelian stok produk baru bulan ini</small>
+                                        <small class="text-light opacity-75">Kas keluar aktual untuk pembelian stok produk baru bulan ini</small>
                                     </td>
                                     <td class="text-end font-weight-bold text-warning p-3 fs-6">
                                         Rp 22.000.000
@@ -218,7 +218,7 @@
                                 <tr class="border-top border-warning">
                                     <td class="p-3">
                                         <strong class="text-success d-block fs-5" id="finalCashLabel"><i class="fas fa-wallet me-1"></i> SISA ARUS KAS / NET CASH SURPLUS</strong>
-                                        <small class="text-muted">Uang tunai/digital nyata yang tersisa di kasir/rekening setelah belanja stok & bayar operasional</small>
+                                        <small class="text-light opacity-75">Uang tunai/digital nyata yang tersisa di kasir/rekening setelah belanja stok & bayar operasional</small>
                                     </td>
                                     <td class="text-end font-weight-bold text-success fs-4 p-3" id="finalCashValue">
                                         + Rp 8.450.000
@@ -243,20 +243,20 @@
                     <div>
                         <div class="p-3 bg-black rounded border border-secondary mb-3">
                             <div class="d-flex justify-content-between align-items-center mb-2">
-                                <span class="small text-muted">Rasio Belanja Stok vs Omset</span>
+                                <span class="small text-light opacity-75">Rasio Belanja Stok vs Omset</span>
                                 <span class="small text-gold font-weight-bold">45.3% (Aman)</span>
                             </div>
                             <div class="progress bg-secondary" style="height: 10px;">
                                 <div class="progress-bar bg-gold" role="progressbar" style="width: 45.3%;" aria-valuenow="45.3" aria-valuemin="0" aria-valuemax="100"></div>
                             </div>
-                            <small class="text-muted mt-2 d-block style-italic" style="font-size: 0.75rem;">
+                            <small class="text-light opacity-75 mt-2 d-block style-italic" style="font-size: 0.75rem;">
                                 *Batas aman belanja stok maksimal 60% dari total omset agar tidak menggerogoti kas modal.
                             </small>
                         </div>
 
                         <div class="p-3 bg-black rounded border border-secondary mb-3">
                             <div class="d-flex justify-content-between align-items-center mb-2">
-                                <span class="small text-muted">Rasio Biaya Operasional (OpEx)</span>
+                                <span class="small text-light opacity-75">Rasio Biaya Operasional (OpEx)</span>
                                 <span class="small text-info font-weight-bold">10.8% (Sangat Baik)</span>
                             </div>
                             <div class="progress bg-secondary" style="height: 10px;">
@@ -266,10 +266,10 @@
 
                         <div class="p-3 bg-black rounded border border-warning">
                             <h6 class="text-gold font-weight-bold mb-1"><i class="fas fa-lightbulb me-2 text-warning"></i> Aturan Proteksi Modal AM2 POS:</h6>
-                            <ul class="text-muted small ps-3 mb-0">
-                                <li class="mb-1"><strong>Jangan Gunakan Modal Pokok:</strong> Pastikan Total Modal Restok tidak melebihi (Omset - OpEx).</li>
-                                <li class="mb-1"><strong>Sistem Alert Otomatis:</strong> Jika Sisa Arus Kas berwarna <span class="text-danger fw-bold">MERAH (MINUS)</span>, artinya Anda melakukan <i>over-restock</i> (terlalu banyak belanja stok baru).</li>
-                                <li><strong>Proteksi Margin:</strong> Jaga margin keuntungan rata-rata di atas 22% untuk produk Liquid dan Device.</li>
+                            <ul class="text-light opacity-75 small ps-3 mb-0">
+                                <li class="mb-1"><strong class="text-white">Jangan Gunakan Modal Pokok:</strong> Pastikan Total Modal Restok tidak melebihi (Omset - OpEx).</li>
+                                <li class="mb-1"><strong class="text-white">Sistem Alert Otomatis:</strong> Jika Sisa Arus Kas berwarna <span class="text-danger fw-bold">MERAH (MINUS)</span>, artinya Anda melakukan <i>over-restock</i> (terlalu banyak belanja stok baru).</li>
+                                <li><strong class="text-white">Proteksi Margin:</strong> Jaga margin keuntungan rata-rata di atas 22% untuk produk Liquid dan Device.</li>
                             </ul>
                         </div>
                     </div>
@@ -464,11 +464,11 @@
                 <?= csrf_field(); ?>
                 <div class="modal-body">
                     <div class="mb-3">
-                        <label class="form-label text-muted small">Tanggal Pengeluaran</label>
+                        <label class="form-label text-light opacity-75 small">Tanggal Pengeluaran</label>
                         <input type="date" name="tanggal" class="form-control bg-black border-secondary text-light" value="<?= date('Y-m-d'); ?>" required>
                     </div>
                     <div class="mb-3">
-                        <label class="form-label text-muted small">Kategori Biaya</label>
+                        <label class="form-label text-light opacity-75 small">Kategori Biaya</label>
                         <select name="kategori" class="form-select bg-black border-secondary text-light" required>
                             <option value="Sewa Ruko">Sewa Ruko / Tempat</option>
                             <option value="Listrik & WiFi">Listrik, Air & Internet</option>
@@ -478,11 +478,11 @@
                         </select>
                     </div>
                     <div class="mb-3">
-                        <label class="form-label text-muted small">Deskripsi Pengeluaran</label>
+                        <label class="form-label text-light opacity-75 small">Deskripsi Pengeluaran</label>
                         <input type="text" name="deskripsi" class="form-control bg-black border-secondary text-light" placeholder="Contoh: Beli Kertas Thermal Roll 10 Roll" required>
                     </div>
                     <div class="mb-3">
-                        <label class="form-label text-muted small">Nominal Biaya (Rp)</label>
+                        <label class="form-label text-light opacity-75 small">Nominal Biaya (Rp)</label>
                         <input type="number" name="nominal" class="form-control bg-black border-secondary text-gold font-weight-bold" placeholder="0" min="1" required>
                     </div>
                 </div>
@@ -523,7 +523,7 @@
             document.getElementById('statusBadgeIcon').innerHTML = '<i class="fas fa-exclamation-triangle fa-2x"></i>';
             document.getElementById('statusTitle').innerText = "STATUS KAS TOKO: WARNING / DEFISIT (- Rp 1.000.000)";
             document.getElementById('statusTitle').className = "text-danger font-weight-bold mb-1";
-            document.getElementById('statusDesc').innerHTML = "Pengeluaran belanja stok barang baru melebihi batas omset bersih bulan ini. <strong>Awas! Uang Modal Pokok Anda Terganggu</strong>.";
+            document.getElementById('statusDesc').innerHTML = "Pengeluaran belanja stok barang baru melebihi batas omset bersih bulan ini. <strong class='text-white'>Awas! Uang Modal Pokok Anda Terganggu</strong>.";
             document.getElementById('netCashflowValue').innerText = "- Rp 1.000.000";
             document.getElementById('netCashflowValue').className = "text-danger font-weight-bold mb-0";
         } else {
@@ -544,7 +544,7 @@
             document.getElementById('statusBadgeIcon').innerHTML = '<i class="fas fa-shield-alt fa-2x"></i>';
             document.getElementById('statusTitle').innerText = "STATUS KAS TOKO: SURPLUS (AMAN)";
             document.getElementById('statusTitle').className = "text-success font-weight-bold mb-1";
-            document.getElementById('statusDesc').innerHTML = "Total omset penjualan bulan ini mencukupi untuk menutup modal restok barang baru dan biaya operasional. Modal belanja utama Anda <strong>AMAN & TIDAK MINUS</strong>.";
+            document.getElementById('statusDesc').innerHTML = "Total omset penjualan bulan ini mencukupi untuk menutup modal restok barang baru dan biaya operasional. Modal belanja utama Anda <strong class='text-white'>AMAN & TIDAK MINUS</strong>.";
             document.getElementById('netCashflowValue').innerText = "+ Rp 8.450.000";
             document.getElementById('netCashflowValue').className = "text-gold font-weight-bold mb-0";
         }

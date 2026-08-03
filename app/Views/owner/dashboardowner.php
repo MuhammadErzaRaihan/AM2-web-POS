@@ -413,12 +413,12 @@
                             <label class="form-label text-muted small">Kategori Produk</label>
                             <select name="kategori" class="form-select bg-black border-secondary text-light" required>
                                 <option value="">-- Pilih Kategori --</option>
-                                <option value="Liquid Freebase">Liquid Freebase</option>
-                                <option value="Liquid Saltnic">Liquid Saltnic</option>
-                                <option value="Pod Device">Pod Device</option>
-                                <option value="Mod Device">Mod Device</option>
-                                <option value="Coil & Cartridge">Coil & Cartridge</option>
-                                <option value="Atomizer RDA/RTA">Atomizer RDA/RTA</option>
+                                <option value="Liquid-Freebase">Liquid Freebase</option>
+                                <option value="Liquid-Saltnic">Liquid Saltnic</option>
+                                <option value="Device - Pod">Device - Pod</option>
+                                <option value="Device - Mod">Device - Mod</option>
+                                <option value="Prebuilt Coil">Prebuilt Coil</option>
+                                <option value="Atomizer">Atomizer</option>
                                 <option value="Kapas & Aksesoris">Kapas & Aksesoris</option>
                             </select>
                         </div>

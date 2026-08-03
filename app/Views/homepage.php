@@ -20,8 +20,8 @@
             --am2-gold: #e5a93c;
             --am2-gold-hover: #f3b955;
             --am2-gold-glow: rgba(229, 169, 60, 0.25);
-            --am2-text-light: #f5f5f7;
-            --am2-text-muted: #a1a1aa;
+            --am2-text-light: #ffffff;
+            --am2-text-sub: #d1d5db; /* Warna terang untuk sub-teks */
             --am2-border: #27272a;
         }
 
@@ -32,8 +32,9 @@
             overflow-x: hidden;
         }
 
-        h1, h2, h3, h4, .brand-font {
-            font-family: 'Montserrat', sans-serif;
+        /* Override Khusus Teks Subtitle/Deskripsi Paragraf agar Terbaca Terang */
+        p, .text-subtext {
+            color: var(--am2-text-sub) !important;
         }
 
         .text-gold {
@@ -80,7 +81,7 @@
         }
 
         .navbar-custom {
-            background-color: rgba(15, 15, 17, 0.9);
+            background-color: rgba(15, 15, 17, 0.95);
             backdrop-filter: blur(12px);
             border-bottom: 1px solid var(--am2-border);
         }
@@ -96,7 +97,7 @@
             content: '';
             position: absolute;
             top: 0; left: 0; right: 0; bottom: 0;
-            background: rgba(15, 15, 17, 0.82);
+            background: rgba(15, 15, 17, 0.85);
         }
 
         .card-custom {
@@ -126,7 +127,7 @@
         }
 
         .nav-pills-custom .nav-link {
-            color: var(--am2-text-muted);
+            color: var(--am2-text-sub);
             border-radius: 30px;
             padding: 10px 24px;
             font-weight: 600;
@@ -163,7 +164,7 @@
                 </div>
                 <div>
                     <span class="brand-font fw-bold fs-5 text-gold d-block lh-1">AM2 VAPESTORE</span>
-                    <small class="text-muted d-block lh-1" style="font-size: 0.68rem; letter-spacing: 1px;">& RELAXING PLACE</small>
+                    <small class="text-light opacity-75 d-block lh-1" style="font-size: 0.68rem; letter-spacing: 1px;">& RELAXING PLACE</small>
                 </div>
             </a>
 
@@ -194,11 +195,11 @@
                     <span class="badge bg-gold bg-opacity-20 text-gold px-3 py-2 rounded-pill fw-semibold mb-3 border border-warning" style="font-size: 0.85rem;">
                         <i class="fas fa-gem me-1"></i> Official Vape Store & Premium Lounge
                     </span>
-                    <h1 class="display-4 fw-extrabold mb-3 text-light">
+                    <h1 class="display-4 fw-bold mb-3 text-light">
                         Tempat Terbaik Nikmati <span class="text-gold">Vape & Chill</span> Suasana Nyaman.
                     </h1>
-                    <p class="lead text-muted mb-4 pe-lg-5">
-                        Menyediakan 100% Produk Vape Authentic (Liquid Freebase, Saltnic, Device Pod/Mod, Coils & Accessories) dilengkap lounge santai dengan racikan kopi dan suasana tempat nongkrong terbaik.
+                    <p class="lead text-light opacity-90 mb-4 pe-lg-5">
+                        Menyediakan 100% Produk Vape Authentic (Liquid Freebase, Saltnic, Device Pod/Mod, Coils & Accessories) dilengkapi lounge santai dengan racikan kopi dan suasana tempat nongkrong terbaik.
                     </p>
                     <div class="d-flex flex-wrap gap-3 justify-content-center justify-content-lg-start">
                         <a href="#catalog" class="btn btn-gold btn-lg">
@@ -213,15 +214,15 @@
                     <div class="row g-3 mt-4 pt-3 border-top border-secondary text-center text-lg-start">
                         <div class="col-4">
                             <h3 class="fw-bold text-gold mb-0">100%</h3>
-                            <small class="text-muted">Produk Authentic</small>
+                            <small class="text-light opacity-75">Produk Authentic</small>
                         </div>
                         <div class="col-4">
                             <h3 class="fw-bold text-gold mb-0">140+</h3>
-                            <small class="text-muted">Varian Liquid & Device</small>
+                            <small class="text-light opacity-75">Varian Liquid & Device</small>
                         </div>
                         <div class="col-4">
                             <h3 class="fw-bold text-gold mb-0">Coil</h3>
-                            <small class="text-muted">Free Wicking Service</small>
+                            <small class="text-light opacity-75">Free Wicking Service</small>
                         </div>
                     </div>
                 </div>
@@ -229,12 +230,12 @@
                 <div class="col-lg-5 text-center">
                     <div class="position-relative d-inline-block">
                         <img src="https://images.unsplash.com/photo-1527661591475-527312dd65f5?q=80&w=800&auto=format&fit=crop" class="img-fluid rounded-4 shadow-lg border border-secondary" alt="AM2 Vapestore Lounge">
-                        <div class="position-absolute bottom-0 start-0 m-3 p-3 bg-dark bg-opacity-90 border border-warning rounded-3 text-start shadow">
+                        <div class="position-absolute bottom-0 start-0 m-3 p-3 bg-dark bg-opacity-95 border border-warning rounded-3 text-start shadow">
                             <div class="d-flex align-items-center gap-2">
                                 <i class="fas fa-coffee text-gold fa-2x"></i>
                                 <div>
                                     <h6 class="fw-bold mb-0 text-gold">Relaxing Place Lounge</h6>
-                                    <small class="text-muted">AC Lounge, Free WiFi & Specialty Coffee</small>
+                                    <small class="text-light opacity-75">AC Lounge, Free WiFi & Specialty Coffee</small>
                                 </div>
                             </div>
                         </div>
@@ -255,20 +256,20 @@
                 <div class="col-md-6 col-lg-3">
                     <div class="card-custom p-4 h-100 text-center text-md-start">
                         <div class="feature-icon mb-3 mx-auto mx-md-0">
-                            <i class="fas fa-shield-check"></i>
+                            <i class="fas fa-shield-halved"></i>
                         </div>
                         <h5 class="fw-bold text-light mb-2">100% Authentic Products</h5>
-                        <p class="text-muted small mb-0">Jaminan garansi originalitas untuk semua liquid, pod, mod, dan aksesoris vape dari distributor resmi.</p>
+                        <p class="text-light opacity-75 small mb-0">Jaminan garansi originalitas untuk semua liquid, pod, mod, dan aksesoris vape dari distributor resmi.</p>
                     </div>
                 </div>
 
                 <div class="col-md-6 col-lg-3">
                     <div class="card-custom p-4 h-100 text-center text-md-start">
                         <div class="feature-icon mb-3 mx-auto mx-md-0">
-                            <i class="fas fa-tools"></i>
+                            <i class="fas fa-wrench"></i>
                         </div>
                         <h5 class="fw-bold text-light mb-2">Coiling & Wicking Service</h5>
-                        <p class="text-muted small mb-0">Juiceologist berpengalaman siap merawat device RDA/RTA Anda untuk flavor terbaik.</p>
+                        <p class="text-light opacity-75 small mb-0">Juiceologist berpengalaman siap merawat device RDA/RTA Anda untuk flavor terbaik.</p>
                     </div>
                 </div>
 
@@ -278,7 +279,7 @@
                             <i class="fas fa-couch"></i>
                         </div>
                         <h5 class="fw-bold text-light mb-2">Cozy Chill Lounge</h5>
-                        <p class="text-muted small mb-0">Suasana tempat bersantai dilengkapi fasilitas AC, meja luas, WiFi cepat, dan hidangan kopi.</p>
+                        <p class="text-light opacity-75 small mb-0">Suasana tempat bersantai dilengkapi fasilitas AC, meja luas, WiFi cepat, dan hidangan kopi.</p>
                     </div>
                 </div>
 
@@ -288,7 +289,7 @@
                             <i class="fas fa-crown"></i>
                         </div>
                         <h5 class="fw-bold text-light mb-2">VIP Member Program</h5>
-                        <p class="text-muted small mb-0">Dapatkan akumulasi poin belanja, diskon spesial member, serta promo birthday reward.</p>
+                        <p class="text-light opacity-75 small mb-0">Dapatkan akumulasi poin belanja, diskon spesial member, serta promo birthday reward.</p>
                     </div>
                 </div>
             </div>
@@ -303,27 +304,24 @@
                     <h2 class="fw-bold text-light mb-0">Cek Produk & Stok Terbaru</h2>
                 </div>
 
-                <!-- Filter Category Nav -->
                 <ul class="nav nav-pills nav-pills-custom" id="catalogPills">
                     <li class="nav-item">
-                        <button class="nav-link active" onclick="filterCatalog('all')">Semua Produk</button>
+                        <button class="nav-link active" onclick="filterCatalog('all', event)">Semua Produk</button>
                     </li>
                     <li class="nav-item">
-                        <button class="nav-link" onclick="filterCatalog('freebase')">Liquid Freebase</button>
+                        <button class="nav-link" onclick="filterCatalog('freebase', event)">Liquid Freebase</button>
                     </li>
                     <li class="nav-item">
-                        <button class="nav-link" onclick="filterCatalog('salt')">Liquid Saltnic</button>
+                        <button class="nav-link" onclick="filterCatalog('salt', event)">Liquid Saltnic</button>
                     </li>
                     <li class="nav-item">
-                        <button class="nav-link" onclick="filterCatalog('pod')">Pod System</button>
+                        <button class="nav-link" onclick="filterCatalog('pod', event)">Pod System</button>
                     </li>
                 </ul>
             </div>
 
             <!-- Product Cards Grid -->
             <div class="row g-4" id="catalogGrid">
-                
-                <!-- Product 1 -->
                 <div class="col-6 col-md-4 col-lg-3 catalog-card" data-cat="freebase">
                     <div class="card-custom p-3 h-100 position-relative d-flex flex-column justify-content-between">
                         <span class="badge-stock position-absolute top-0 end-0 m-3"><i class="fas fa-check-circle me-1"></i> Ready Stock</span>
@@ -333,7 +331,7 @@
                         <div>
                             <span class="badge bg-secondary text-light small mb-1">Liquid Freebase</span>
                             <h6 class="fw-bold text-light mb-1">Oat Drips V1 60ml</h6>
-                            <small class="text-muted d-block mb-2">Nicotine: 3mg / 6mg • Oats Milk</small>
+                            <small class="text-light opacity-75 d-block mb-2">Nicotine: 3mg / 6mg • Oats Milk</small>
                             <h5 class="fw-bold text-gold mb-3">Rp 140.000</h5>
                         </div>
                         <a href="https://wa.me/6281234567890?text=Halo%20AM2,%20apakah%20Oat%20Drips%20V1%20ready?" target="_blank" class="btn btn-outline-gold btn-sm w-100">
@@ -342,17 +340,16 @@
                     </div>
                 </div>
 
-                <!-- Product 2 -->
                 <div class="col-6 col-md-4 col-lg-3 catalog-card" data-cat="salt">
                     <div class="card-custom p-3 h-100 position-relative d-flex flex-column justify-content-between">
                         <span class="badge-stock position-absolute top-0 end-0 m-3"><i class="fas fa-check-circle me-1"></i> Ready Stock</span>
                         <div class="text-center py-4 bg-black bg-opacity-50 rounded-3 mb-3">
-                            <i class="fas fa-tint fa-4x text-gold"></i>
+                            <i class="fas fa-droplet fa-4x text-gold"></i>
                         </div>
                         <div>
                             <span class="badge bg-secondary text-light small mb-1">Liquid Saltnic</span>
                             <h6 class="fw-bold text-light mb-1">Fruity Salt Mango 30ml</h6>
-                            <small class="text-muted d-block mb-2">Nicotine: 30mg • Sweet Mango</small>
+                            <small class="text-light opacity-75 d-block mb-2">Nicotine: 30mg • Sweet Mango</small>
                             <h5 class="fw-bold text-gold mb-3">Rp 110.000</h5>
                         </div>
                         <a href="https://wa.me/6281234567890?text=Halo%20AM2,%20apakah%20Fruity%20Salt%20Mango%20ready?" target="_blank" class="btn btn-outline-gold btn-sm w-100">
@@ -361,17 +358,16 @@
                     </div>
                 </div>
 
-                <!-- Product 3 -->
                 <div class="col-6 col-md-4 col-lg-3 catalog-card" data-cat="pod">
                     <div class="card-custom p-3 h-100 position-relative d-flex flex-column justify-content-between">
                         <span class="badge-stock position-absolute top-0 end-0 m-3"><i class="fas fa-check-circle me-1"></i> Ready Stock</span>
                         <div class="text-center py-4 bg-black bg-opacity-50 rounded-3 mb-3">
-                            <i class="fas fa-charging-station fa-4x text-gold"></i>
+                            <i class="fas fa-bolt fa-4x text-gold"></i>
                         </div>
                         <div>
                             <span class="badge bg-secondary text-light small mb-1">Pod Device</span>
                             <h6 class="fw-bold text-light mb-1">XROS 3 Pod Kit</h6>
-                            <small class="text-muted d-block mb-2">Vaporesso • 1000mAh Battery</small>
+                            <small class="text-light opacity-75 d-block mb-2">Vaporesso • 1000mAh Battery</small>
                             <h5 class="fw-bold text-gold mb-3">Rp 320.000</h5>
                         </div>
                         <a href="https://wa.me/6281234567890?text=Halo%20AM2,%20apakah%20XROS%203%20Pod%20Kit%20ready?" target="_blank" class="btn btn-outline-gold btn-sm w-100">
@@ -380,17 +376,16 @@
                     </div>
                 </div>
 
-                <!-- Product 4 -->
                 <div class="col-6 col-md-4 col-lg-3 catalog-card" data-cat="pod">
                     <div class="card-custom p-3 h-100 position-relative d-flex flex-column justify-content-between">
                         <span class="badge-stock position-absolute top-0 end-0 m-3"><i class="fas fa-check-circle me-1"></i> Ready Stock</span>
                         <div class="text-center py-4 bg-black bg-opacity-50 rounded-3 mb-3">
-                            <i class="fas fa-cog fa-4x text-gold"></i>
+                            <i class="fas fa-gear fa-4x text-gold"></i>
                         </div>
                         <div>
                             <span class="badge bg-secondary text-light small mb-1">Coil & Cartridge</span>
                             <h6 class="fw-bold text-light mb-1">OCC Cartridge 0.6 Ohm</h6>
-                            <small class="text-muted d-block mb-2">Replacement Pod Cartridge</small>
+                            <small class="text-light opacity-75 d-block mb-2">Replacement Pod Cartridge</small>
                             <h5 class="fw-bold text-gold mb-3">Rp 40.000</h5>
                         </div>
                         <a href="https://wa.me/6281234567890?text=Halo%20AM2,%20apakah%20OCC%20Cartridge%20ready?" target="_blank" class="btn btn-outline-gold btn-sm w-100">
@@ -398,7 +393,6 @@
                         </a>
                     </div>
                 </div>
-
             </div>
         </div>
     </section>
@@ -409,23 +403,24 @@
                 <div class="col-lg-6">
                     <span class="text-gold text-uppercase fw-bold small">Relaxing Place & Lounge</span>
                     <h2 class="fw-bold text-light mb-3">Tempat Nongkrong Santai Sambil Ngevape</h2>
-                    <p class="text-muted mb-4">
+                    <!-- Teks dibuat putih terang (text-light opacity-90) agar terbaca jelas -->
+                    <p class="text-light opacity-90 fs-6 leading-relaxed mb-4">
                         Nikmati racikan kopi arabika pilihan, cold drinks, serta snack ringan sambil bersantai, coiling, atau ngobrol bareng komunitas vape di area lounge ber-AC kami.
                     </p>
 
                     <div class="row g-3">
                         <div class="col-6">
                             <div class="p-3 bg-dark border border-secondary rounded-3">
-                                <i class="fas fa-coffee text-gold fa-2x mb-2"></i>
+                                <i class="fas fa-mug-hot text-gold fa-2x mb-2"></i>
                                 <h6 class="fw-bold text-light mb-1">Specialty Coffee</h6>
-                                <small class="text-muted">Es Kopi Susu AM2, Espresso, Cold Brew</small>
+                                <small class="text-light opacity-75">Es Kopi Susu AM2, Espresso, Cold Brew</small>
                             </div>
                         </div>
                         <div class="col-6">
                             <div class="p-3 bg-dark border border-secondary rounded-3">
                                 <i class="fas fa-wifi text-gold fa-2x mb-2"></i>
                                 <h6 class="fw-bold text-light mb-1">High-Speed WiFi</h6>
-                                <small class="text-muted">Nyaman untuk kerja / main game online</small>
+                                <small class="text-light opacity-75">Nyaman untuk kerja / main game online</small>
                             </div>
                         </div>
                     </div>
@@ -444,28 +439,28 @@
                 <div class="col-lg-5">
                     <span class="text-gold text-uppercase fw-bold small">Kunjungi Toko Kami</span>
                     <h2 class="fw-bold text-light mb-3">Lokasi & Jam Operasional</h2>
-                    <p class="text-muted mb-4">Mampir ke toko kami untuk diskusi flavor, cek stok teranyar, atau sekadar bersantai bersama teman-teman.</p>
+                    <p class="text-light opacity-75 mb-4">Mampir ke toko kami untuk diskusi flavor, cek stok teranyar, atau sekadar bersantai bersama teman-teman.</p>
 
                     <ul class="list-unstyled text-light gap-3 d-flex flex-column mb-4">
                         <li class="d-flex align-items-start gap-3">
-                            <i class="fas fa-map-marker-alt text-gold fa-lg mt-1"></i>
+                            <i class="fas fa-location-dot text-gold fa-lg mt-1"></i>
                             <div>
-                                <strong class="d-block">Alamat Toko:</strong>
-                                <span class="text-muted">Jl. Vape Enthusiast No. 88, Kota Indonesia</span>
+                                <strong class="d-block text-light">Alamat Toko:</strong>
+                                <span class="text-light opacity-75">Jl. Vape Enthusiast No. 88, Kota Indonesia</span>
                             </div>
                         </li>
                         <li class="d-flex align-items-start gap-3">
                             <i class="fas fa-clock text-gold fa-lg mt-1"></i>
                             <div>
-                                <strong class="d-block">Jam Buka Kasir & Lounge:</strong>
-                                <span class="text-muted">Setiap Hari: 10.00 WIB – 23.00 WIB</span>
+                                <strong class="d-block text-light">Jam Buka Kasir & Lounge:</strong>
+                                <span class="text-light opacity-75">Setiap Hari: 10.00 WIB – 23.00 WIB</span>
                             </div>
                         </li>
                         <li class="d-flex align-items-start gap-3">
                             <i class="fab fa-whatsapp text-gold fa-lg mt-1"></i>
                             <div>
-                                <strong class="d-block">Customer Care & WA Order:</strong>
-                                <span class="text-muted">0812-3456-7890</span>
+                                <strong class="d-block text-light">Customer Care & WA Order:</strong>
+                                <span class="text-light opacity-75">0812-3456-7890</span>
                             </div>
                         </li>
                     </ul>
@@ -477,7 +472,6 @@
 
                 <div class="col-lg-7">
                     <div class="card-custom p-2 h-100 overflow-hidden" style="min-height: 350px;">
-                        <!-- Embed Google Maps Placeholder Frame -->
                         <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d126748.56347862248!2d107.57311705!3d-6.9034443!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x2e68e6398252477f%3A0x146a0649f2d1172e!2sBandung%2C%20West%20Java!5e0!3m2!1sen!2sid!4v1689000000000!5m2!1sen!2sid" width="100%" height="100%" style="border:0; min-height: 350px; border-radius: 12px;" allowfullscreen="" loading="lazy"></iframe>
                     </div>
                 </div>
@@ -487,7 +481,7 @@
 
     <footer class="py-4 bg-black border-top border-secondary">
         <div class="container text-center">
-            <p class="text-muted small mb-0">&copy; <?= date('Y'); ?> AM2 Vapestore & Relaxing Place. All rights reserved.</p>
+            <p class="text-light opacity-75 small mb-0">&copy; <?= date('Y'); ?> AM2 Vapestore & Relaxing Place. All rights reserved.</p>
         </div>
     </footer>
 
@@ -495,12 +489,14 @@
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/bootstrap.bundle.min.js"></script>
 
     <script>
-        function filterCatalog(category) {
+        function filterCatalog(category, event) {
             const cards = document.querySelectorAll('.catalog-card');
             const buttons = document.querySelectorAll('#catalogPills .nav-link');
 
             buttons.forEach(btn => btn.classList.remove('active'));
-            event.target.classList.add('active');
+            if(event && event.target) {
+                event.target.classList.add('active');
+            }
 
             cards.forEach(card => {
                 if (category === 'all' || card.getAttribute('data-cat') === category) {

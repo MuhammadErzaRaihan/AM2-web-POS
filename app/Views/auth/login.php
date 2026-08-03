@@ -19,6 +19,8 @@
             --am2-gold: #e5a93c;
             --am2-gold-hover: #f3b955;
             --am2-gold-glow: rgba(229, 169, 60, 0.25);
+            --am2-text-light: #f5f5f7;
+            --am2-text-sub: #d1d5db; /* Teks terang untuk sub-header & label */
             --am2-border: #27272a;
         }
 
@@ -29,9 +31,14 @@
             align-items: center;
             justify-content: center;
             font-family: 'Inter', sans-serif;
-            color: #f5f5f7;
+            color: var(--am2-text-light);
             margin: 0;
             padding: 20px 10px;
+        }
+
+        /* Override khusus teks muted/sub-text agar selalu terang dan mudah dibaca */
+        .text-muted, .text-subtext {
+            color: var(--am2-text-sub) !important;
         }
 
         .login-box {
@@ -115,14 +122,14 @@
                 <i class="fas fa-smoking"></i>
             </div>
             <h4 class="fw-bold text-warning mb-0" style="letter-spacing: 1.5px;">AM2 VAPESTORE</h4>
-            <small class="text-muted text-uppercase" style="font-size: 0.72rem; letter-spacing: 2px;">& Relaxing Place POS</small>
+            <small class="text-light opacity-75 text-uppercase" style="font-size: 0.72rem; letter-spacing: 2px;">& Relaxing Place POS</small>
         </div>
 
         <!-- Login Card -->
         <div class="card login-card-body p-4">
             <div class="text-center mb-4">
                 <h5 class="text-light fw-bold mb-1">Masuk ke Sistem</h5>
-                <p class="text-muted small mb-0">Masukkan username & password akun Anda</p>
+                <p class="text-light opacity-75 small mb-0">Masukkan username & password akun Anda</p>
             </div>
 
             <!-- Flash Alert Notifikasi Flashdata CodeIgniter 4 -->
@@ -140,18 +147,12 @@
                 </div>
             <?php endif; ?>
 
-            <!-- Form Login -->
-            <!-- Note: Pastikan di app/Config/Routes.php Anda sudah ada:
-                 $routes->get('login', 'Auth::index');
-                 $routes->post('login', 'Auth::loginProcess');
-                 atau
-                 $routes->post('auth/login', 'Auth::loginProcess'); -->
             <form action="<?= base_url('login/auth'); ?>" method="post">
                 <?= csrf_field(); ?>
 
                 <!-- Username / Email Input -->
                 <div class="mb-3">
-                    <label for="username" class="form-label text-muted small mb-1">Username / Email</label>
+                    <label for="username" class="form-label text-light opacity-90 small mb-1">Username / Email</label>
                     <div class="input-group">
                         <span class="input-group-text bg-black text-warning border-secondary">
                             <i class="fas fa-user"></i>
@@ -162,13 +163,13 @@
 
                 <!-- Password Input -->
                 <div class="mb-3">
-                    <label for="password" class="form-label text-muted small mb-1">Password</label>
+                    <label for="password" class="form-label text-light opacity-90 small mb-1">Password</label>
                     <div class="input-group">
                         <span class="input-group-text bg-black text-warning border-secondary">
                             <i class="fas fa-lock"></i>
                         </span>
                         <input type="password" name="password" id="password" class="form-control bg-black text-light border-secondary" placeholder="Masukkan password" required>
-                        <span class="input-group-text bg-black text-muted border-secondary toggle-password" onclick="togglePasswordVisibility()" title="Lihat/Sembunyikan Password">
+                        <span class="input-group-text bg-black text-light opacity-75 border-secondary toggle-password" onclick="togglePasswordVisibility()" title="Lihat/Sembunyikan Password">
                             <i class="fas fa-eye" id="toggleIcon"></i>
                         </span>
                     </div>
@@ -178,7 +179,7 @@
                 <div class="d-flex justify-content-between align-items-center mb-4">
                     <div class="form-check">
                         <input class="form-check-input bg-black border-secondary" type="checkbox" name="remember" id="remember">
-                        <label class="form-check-label text-muted small" for="remember">
+                        <label class="form-check-label text-light opacity-75 small" for="remember">
                             Ingat Saya
                         </label>
                     </div>
@@ -194,7 +195,7 @@
 
         <!-- Footer Copyright -->
         <div class="text-center mt-4">
-            <small class="text-muted">&copy; <?= date('Y'); ?> AM2 Vapestore POS System v1.0</small>
+            <small class="text-light opacity-75">&copy; <?= date('Y'); ?> AM2 Vapestore POS System v1.0</small>
         </div>
     </div>
 

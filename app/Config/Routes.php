@@ -10,36 +10,30 @@ use CodeIgniter\Router\RouteCollection;
 $routes->get('/', 'Home::homepage');
 $routes->get('/homepage', 'Home::homepage');
 
-
 /*
  * Rute Autentikasi
  */
-
 $routes->get('/login', 'Login::index');
 $routes->post('/login/auth', 'Login::auth');
 $routes->get('/login/switch/(:segment)', 'Login::switchLanguage/$1');
 $routes->get('/logout', 'Login::logout');
 
-
 /*
  * Rute Internal yang Dilindungi
  */
-//Auth
 $routes->group('/', ['filter' => 'auth'], static function ($routes) {
 
     // --- RUTE OWNER (PEMILIK) ---
-    $routes->group('owner', static function ($routes) {
-
-        // Dashboard
+    $routes->group('owner', ['filter' => 'auth:owner,pemilik,superadmin,admin'], static function ($routes) {
         $routes->get('/', 'Owner::index');
         $routes->get('dashboard', 'Owner::index');
 
         // Restok Management
-        $routes->post('restok/update_status', 'OwnerRestokController::update_status');
-        $routes->get('restok/delete/(:num)', 'OwnerRestokController::delete/$1');
         $routes->get('restok', 'OwnerRestokController::index');
+        $routes->post('restok/update_status', 'OwnerRestokController::update_status');
         $routes->get('restok/approve/(:num)', 'OwnerRestokController::approve/$1');
         $routes->get('restok/reject/(:num)', 'OwnerRestokController::reject/$1');
+        $routes->get('restok/delete/(:num)', 'OwnerRestokController::delete/$1');
 
         // Manajemen Produk
         $routes->get('manajemen_produk', 'OwnerProdukController::index');
@@ -48,23 +42,20 @@ $routes->group('/', ['filter' => 'auth'], static function ($routes) {
         $routes->get('manajemen_produk/delete/(:num)', 'OwnerProdukController::delete/$1');
         $routes->post('manajemen_produk/cek-kode', 'OwnerProdukController::cek_kode_otomatis');
 
-        // Laporan
+        // Laporan Owner
         $routes->get('laporan_penjualan', 'Owner::laporan_penjualan');
         $routes->get('laporan_keuangan', 'OwnerKeuanganController::index');
-        
     });
 
+    // --- RUTE KARYAWAN / STAF / KASIR / INVENTARIS / KEUANGAN ---
+    $routes->group('karyawan', ['filter' => 'auth:penjualan,kasir,karyawan,staff,inventaris,keuangan,owner,pemilik,superadmin,admin'], static function ($routes) {
 
-    // --- RUTE KARYAWAN (STAF) ---
-    $routes->group('karyawan', static function ($routes) {
-
-        // [PERBAIKAN] Ini tetap di Karyawan.php (sebagai redirector)
-        $routes->get('/', 'Karyawan::index');
+        // [PERBAIKAN UTAMA]: Alihkan /karyawan dan /karyawan/dashboard ke Karyawan::dashboard (Redirector Role)
+        $routes->get('/', 'Karyawan::dashboard');
         $routes->get('dashboard', 'Karyawan::dashboard');
 
-        // --- Rute Penjualan ---
-        // URL: /karyawan/penjualan, /karyawan/input_penjualan, dst.
-        $routes->get('penjualan', 'PenjualanController::index');
+        // --- Rute Transaksi POS Penjualan ---
+        $routes->get('penjualan', 'PenjualanController::input_penjualan');
         $routes->get('input_penjualan', 'PenjualanController::input_penjualan');
         $routes->post('store_penjualan', 'PenjualanController::store_penjualan');
         $routes->get('riwayat_penjualan', 'PenjualanController::riwayat_penjualan');
@@ -72,22 +63,20 @@ $routes->group('/', ['filter' => 'auth'], static function ($routes) {
         $routes->post('update_penjualan/(:num)', 'PenjualanController::update_penjualan/$1');
         $routes->get('delete_penjualan/(:num)', 'PenjualanController::delete_penjualan/$1');
         $routes->get('detail_penjualan/(:num)', 'PenjualanController::detail_penjualan/$1');
+
+        // Restok Barang Masuk oleh Kasir
         $routes->get('input_restok', 'PenjualanController::input_restok');
         $routes->post('store_restok', 'PenjualanController::store_restok');
 
-        // Rute AJAX
+        // Rute AJAX Kasir
         $routes->get('search_pelanggan', 'PenjualanController::searchPelanggan');
         $routes->get('search_produk', 'PenjualanController::searchProduk');
         $routes->post('add_pelanggan', 'PenjualanController::addPelanggan');
 
-
         // --- Rute Inventaris ---
-        // URL: /karyawan/inventaris, /karyawan/inventaris/restok, dst.
         $routes->get('inventaris', 'InventarisController::index');
         $routes->get('inventaris/restok', 'InventarisController::restok_supplier');
         $routes->get('inventaris/detail/(:num)', 'InventarisController::detail_produk/$1');
-
-        // --- (Route untuk AJAX Cek Kode) ---
         $routes->post('inventaris/cek-kode', 'InventarisController::cek_kode_otomatis');
 
         // Rute CRUD Produk (Modal)
@@ -108,29 +97,31 @@ $routes->group('/', ['filter' => 'auth'], static function ($routes) {
         $routes->get('inventaris/detail_supplier/(:num)', 'InventarisController::detail_supplier/$1');
         $routes->get('inventaris/delete_supplier/(:num)', 'InventarisController::delete_supplier/$1');
 
-
-        // --- Rute Keuangan ---
-        // URL: /karyawan/keuangan, /karyawan/keuangan/pemasukan, dst.
+        // --- RUTE KEUANGAN (VIEW & MANAJEMEN) ---
         $routes->get('keuangan', 'KeuanganController::dashboard');
         $routes->get('keuangan/dashboard', 'KeuanganController::dashboard');
         $routes->get('keuangan/pemasukan', 'KeuanganController::pemasukan');
         $routes->get('keuangan/pengeluaran', 'KeuanganController::pengeluaran');
         $routes->get('keuangan/laporan', 'KeuanganController::laporanKeuangan');
-        $routes->post('keuangan/store_pengeluaran', 'KeuanganController::store_pengeluaran');
-        $routes->get('keuangan/delete_pengeluaran/(:num)', 'KeuanganController::delete_pengeluaran/$1');
         $routes->get('keuangan/get_detail/(:num)', 'KeuanganController::getDetailPenjualan/$1');
 
-        // Export
+        // Aksi Input & Hapus Pengeluaran
+        $routes->post('keuangan/store_pengeluaran', 'KeuanganController::store_pengeluaran');
+        $routes->get('keuangan/delete_pengeluaran/(:num)', 'KeuanganController::delete_pengeluaran/$1');
+
+        // Export Laporan Keuangan
         $routes->get('keuangan/pemasukan/export/pdf', 'KeuanganController::exportPemasukanPDF');
         $routes->get('keuangan/pemasukan/export/excel', 'KeuanganController::exportPemasukanExcel');
-        $routes->get('keuangan/pengeluaran/export/pdf', 'KeuanganController::exportPengeluaranPDF');
+        $routes->get('keuangan/pengeluaran/export/pdf', 'KeuanganController::exportPengeluaranPdf');
         $routes->get('keuangan/pengeluaran/export/excel', 'KeuanganController::exportPengeluaranExcel');
-    }); // Akhir grup 'karyawan'
+    });
 
-
+    // --- SHORTCUT NAVIGATION DIRECT ---
+    $routes->get('keuangan', 'KeuanganController::dashboard');
+    $routes->get('keuangan/dashboard', 'KeuanganController::dashboard');
+    $routes->get('keuangan/pemasukan', 'KeuanganController::pemasukan');
+    $routes->get('keuangan/pengeluaran', 'KeuanganController::pengeluaran');
+    $routes->get('keuangan/laporan', 'KeuanganController::laporanKeuangan');
     $routes->get('penjualan/dashboard', 'PenjualanController::dashboard');
     $routes->get('inventaris/dashboard', 'InventarisController::dashboard');
-
-    $routes->get('keuangan/dashboard', 'KeuanganController::dashboard');
-    
 });

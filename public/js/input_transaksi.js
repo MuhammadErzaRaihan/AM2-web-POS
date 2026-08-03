@@ -2,7 +2,7 @@
 let cart = [];
 
 /**
- * Format angka ke format mata uang Rupiah Indonesia (misal: 100000 -> 100.000)
+ * Format angka ke format mata uang Rupiah Indonesia
  */
 function number_format(number) {
     return new Intl.NumberFormat('id-ID').format(number || 0);
@@ -15,7 +15,7 @@ function validateForm() {
     let isValid = true;
 
     // 1. Cek isi keranjang belanja
-    if (cart.length === 0) {
+    if (!cart || cart.length === 0) {
         isValid = false;
     }
 
@@ -26,9 +26,16 @@ function validateForm() {
     }
 
     // 3. Cek pelanggan
-    const pelangganVal = jQuery('#cari-pelanggan').val();
-    if (!pelangganVal || pelangganVal === '' || pelangganVal === null) {
-        isValid = false;
+    let pelangganVal = jQuery('#cari-pelanggan').val();
+    if (!pelangganVal) {
+        // Auto select pilihan pertama jika belum terpilih
+        const $firstOpt = jQuery('#cari-pelanggan option:nth-child(2)');
+        if ($firstOpt.length && $firstOpt.val()) {
+            jQuery('#cari-pelanggan').val($firstOpt.val()).trigger('change.select2');
+            pelangganVal = $firstOpt.val();
+        } else {
+            isValid = false;
+        }
     }
 
     // 4. Cek nominal DP jika status pembayaran Belum Lunas
@@ -69,7 +76,7 @@ function updateKeranjang() {
 
     $cartList.empty();
 
-    if (cart.length === 0) {
+    if (!cart || cart.length === 0) {
         $cartList.html(`
             <div class="text-center py-5" id="cart-empty-state">
                 <i class="fas fa-shopping-basket fa-3x mb-2 text-gold opacity-50"></i>
@@ -120,7 +127,10 @@ function updateKeranjang() {
  * Menambahkan produk ke array keranjang
  */
 function tambahKeKeranjang(product) {
-    const itemAda = cart.find(item => String(item.id) === String(product.id));
+    if (!product || !product.id || product.id === 'undefined') return;
+
+    const productIdStr = String(product.id);
+    const itemAda = cart.find(item => String(item.id) === productIdStr);
 
     if (itemAda) {
         if (itemAda.qty < product.stok) {
@@ -128,44 +138,60 @@ function tambahKeKeranjang(product) {
         } else {
             if (typeof Swal === 'function') {
                 Swal.fire({
-                    icon: 'error',
+                    icon: 'warning',
                     title: 'Stok Tidak Cukup',
-                    text: 'Stok produk ' + product.nama + ' tersisa ' + product.stok + ' pcs!'
+                    text: 'Stok produk ' + product.nama + ' tersisa ' + product.stok + ' pcs!',
+                    timer: 2000,
+                    showConfirmButton: false
                 });
             } else {
                 alert('Stok produk ' + product.nama + ' tersisa ' + product.stok + ' pcs!');
             }
+            return;
         }
     } else {
         if (product.stok > 0) {
-            cart.push(product);
+            cart.push({
+                id: productIdStr,
+                nama: product.nama,
+                harga: parseFloat(product.harga || 0),
+                stok: parseInt(product.stok || 0),
+                qty: 1
+            });
         } else {
             if (typeof Swal === 'function') {
                 Swal.fire({
                     icon: 'error',
                     title: 'Stok Habis',
-                    text: 'Stok produk ' + product.nama + ' telah habis!'
+                    text: 'Stok produk ' + product.nama + ' telah habis!',
+                    timer: 2000,
+                    showConfirmButton: false
                 });
             } else {
                 alert('Stok produk ' + product.nama + ' telah habis!');
             }
+            return;
         }
     }
     updateKeranjang();
 }
 
 /**
- * Global function dipanggil langsung via onclick="pilihProduk(this)" dari HTML
+ * Function dipanggil saat produk diklik di grid
  */
 window.pilihProduk = function (el) {
-    const $el = jQuery(el);
+    const $el = jQuery(el).hasClass('produk-item') ? jQuery(el) : jQuery(el).closest('.produk-item');
+    if (!$el.length) return;
+
     const product = {
-        id: String($el.attr('data-id') || el.getAttribute('data-id')),
-        nama: String($el.attr('data-nama') || el.getAttribute('data-nama')),
-        harga: parseFloat($el.attr('data-harga') || el.getAttribute('data-harga') || 0),
-        stok: parseInt($el.attr('data-stok') || el.getAttribute('data-stok') || 0),
+        id: String($el.attr('data-id')),
+        kode: String($el.attr('data-kode') || ''),
+        nama: String($el.attr('data-nama') || ''),
+        harga: parseFloat($el.attr('data-harga') || 0),
+        stok: parseInt($el.attr('data-stok') || 0),
         qty: 1
     };
+    
     tambahKeKeranjang(product);
 };
 
@@ -201,7 +227,7 @@ window.ubahQtyItem = function (id, aksi) {
         } else {
             if (typeof Swal === 'function') {
                 Swal.fire({
-                    icon: 'error',
+                    icon: 'warning',
                     title: 'Stok Tidak Cukup',
                     text: 'Stok tersisa hanya: ' + stokAsli,
                     timer: 1500,
@@ -224,15 +250,11 @@ window.hapusItemKeranjang = function (id) {
     updateKeranjang();
 };
 
-/**
- * Mereset seluruh isi keranjang dan form transaksi
- */
 function resetTransaksi() {
     cart = [];
     updateKeranjang();
 
     jQuery('#tanggal').val(new Date().toISOString().split('T')[0]);
-    jQuery('#cari-pelanggan').val(null).trigger('change');
     jQuery('#cari-barang').val(null).trigger('change');
     jQuery('#status_bayar').val('lunas').trigger('change');
     jQuery('#metode_bayar').val('Tunai');
@@ -269,7 +291,7 @@ window.simpanPelangganBaru = function (e) {
 
     const $formTransaksi   = jQuery('#form-transaksi');
     const addPelangganUrl  = $formTransaksi.attr('data-url-add-pelanggan') || '/karyawan/add_pelanggan';
-    const $formAdd          = jQuery('#form-add-pelanggan');
+    const $formAdd         = jQuery('#form-add-pelanggan');
     const $modalErrors     = jQuery('#modal-errors');
     const $selectPelanggan = jQuery('#cari-pelanggan');
 
@@ -334,28 +356,18 @@ jQuery(document).ready(function ($) {
     const $selectPelanggan   = $('#cari-pelanggan');
     const $selectBarang      = $('#cari-barang');
 
-    const searchPelangganUrl = $formTransaksi.attr('data-url-search-pelanggan') || '/karyawan/search_pelanggan';
     const searchProdukUrl    = $formTransaksi.attr('data-url-search-produk') || '/karyawan/search_produk';
 
-    // 1. Inisialisasi Select2 Pelanggan
+    // 1. Inisialisasi Select2 Pelanggan (Searchable Dropdown dari HTML Options)
     if ($selectPelanggan.length && $.fn.select2) {
         $selectPelanggan.select2({
             theme: "bootstrap-5",
-            placeholder: 'Cari nama / No. HP pelanggan...',
-            allowClear: true,
-            ajax: {
-                url: searchPelangganUrl,
-                dataType: 'json',
-                delay: 250,
-                processResults: function (data) {
-                    return { results: data.results || [] };
-                },
-                cache: true
-            }
+            placeholder: 'Cari pelanggan...',
+            allowClear: false
         }).on('change', validateForm);
     }
 
-    // 2. Inisialisasi Select2 Cari Barang / Scan SKU
+    // 2. Inisialisasi Select2 Cari Barang / Scan SKU via AJAX
     if ($selectBarang.length && $.fn.select2) {
         $selectBarang.select2({
             theme: "bootstrap-5",
@@ -365,6 +377,12 @@ jQuery(document).ready(function ($) {
                 url: searchProdukUrl,
                 dataType: 'json',
                 delay: 250,
+                data: function (params) {
+                    return {
+                        q: params.term,
+                        term: params.term
+                    };
+                },
                 processResults: function (data) {
                     return { results: data.results || [] };
                 },
@@ -388,13 +406,7 @@ jQuery(document).ready(function ($) {
         });
     }
 
-    // 3. Event Delegation Fallback untuk Klik Kartu Produk
-    $(document).on('click', '.produk-item', function (e) {
-        e.preventDefault();
-        pilihProduk(this);
-    });
-
-    // 4. Toggle Input DP
+    // 3. Toggle Input DP
     $(document).on('change', '#status_bayar', function () {
         if ($(this).val() === 'belum_lunas') {
             $('#input-dp').show();
@@ -408,6 +420,20 @@ jQuery(document).ready(function ($) {
 
     $(document).on('input change', '#jumlah_dp, #tanggal', validateForm);
 
-    // Inisialisasi awal saat halaman dibuka
+    // 4. Mencegah submit jika payload kosong
+    $formTransaksi.on('submit', function (e) {
+        if (cart.length === 0) {
+            e.preventDefault();
+            if (typeof Swal === 'function') {
+                Swal.fire('Keranjang Kosong', 'Pilih minimal satu produk sebelum memproses transaksi.', 'warning');
+            } else {
+                alert('Pilih minimal satu produk sebelum memproses transaksi.');
+            }
+            return false;
+        }
+        $('#cart_items_hidden').val(JSON.stringify(cart));
+    });
+
+    // Inisialisasi awal
     validateForm();
 });

@@ -10,41 +10,77 @@ class AuthFilter implements FilterInterface
 {
     public function before(RequestInterface $request, $arguments = null)
     {
-        // Cek pengguna sudah login
-        if (!session()->get('isLoggedIn')) {
-            // klo belum, lempar ke halaman login
-            return redirect()->to('/login');
+        $session = session();
+
+        // 1. Cek apakah pengguna sudah login
+        if (!$session->get('isLoggedIn')) {
+            // Jika request datang dari AJAX (Select2, Modal, Fetch API)
+            if ($request->isAJAX()) {
+                return response()->setStatusCode(401)->setJSON([
+                    'status'  => 'error',
+                    'message' => 'Sesi login telah berakhir. Silakan login kembali.'
+                ]);
+            }
+            return redirect()->to('/login')->with('error', 'Silakan login terlebih dahulu.');
         }
 
-        // Ambil role dari session (yang sudah di-set saat login)
-        $userRole = session()->get('role');
-        
-        if (strtolower($userRole) === 'superadmin') {
-            return; // Langsung lolos ke controller
+        // 2. Ambil role dari session (di-trim dan lowercase untuk konsistensi)
+        $userRole = strtolower(trim((string) $session->get('role')));
+
+        // Role Superadmin dan Admin selalu diizinkan mengakses seluruh endpoint
+        if (in_array($userRole, ['superadmin', 'admin'], true)) {
+            return;
         }
-        // cek jika rute ini butuh role khusus 
+
+        // 3. Cek jika rute membutuhkan role khusus (arguments dari Routes.php)
         if (!empty($arguments)) {
             $isAllowed = false;
+
+            /**
+             * Pemetaan Alias Role:
+             * Menyelaraskan variasi penamaan role di database/session agar tidak bentrok dengan argument route.
+             */
+            $roleAliases = [
+                'penjualan' => ['penjualan', 'kasir', 'karyawan', 'staff'],
+                'kasir'     => ['penjualan', 'kasir', 'karyawan', 'staff'],
+                'karyawan'  => ['penjualan', 'kasir', 'karyawan', 'staff'],
+                'staff'     => ['penjualan', 'kasir', 'karyawan', 'staff'],
+                'inventaris'=> ['inventaris', 'gudang', 'stok'],
+                'keuangan'  => ['keuangan', 'akunting', 'accounting'],
+                'owner'     => ['owner', 'pemilik']
+            ];
+
+            // Ambil daftar role yang setara dengan role user saat ini
+            $userRoleGroup = $roleAliases[$userRole] ?? [$userRole];
+
             foreach ($arguments as $allowedRole) {
-                // cek role (case-insensitive, misal 'Keuangan' sama dengan 'keuangan')
-                if (strcasecmp($userRole, $allowedRole) == 0) {
+                $allowedRoleLower = strtolower(trim($allowedRole));
+
+                // Cek langsung atau via kelompok alias role
+                if (in_array($allowedRoleLower, $userRoleGroup, true) || $userRole === $allowedRoleLower) {
                     $isAllowed = true;
                     break;
                 }
             }
 
             if (!$isAllowed) {
-                // Tentukan dashboard default untuk role ini
-                $role = strtolower($userRole);
-                $redirectURL = '/'; // Halaman default
+                // Jika request via AJAX (Select2 / Modal / XHR)
+                if ($request->isAJAX()) {
+                    return response()->setStatusCode(403)->setJSON([
+                        'status'  => 'error',
+                        'message' => 'Akses ditolak: Role (' . $userRole . ') Anda tidak memiliki hak akses ke endpoint ini.'
+                    ]);
+                }
 
-                if ($role == 'owner' || $role == 'pemilik') {
+                // Tentukan dashboard default untuk redirect HTTP normal
+                $redirectURL = '/';
+                if (in_array($userRole, ['owner', 'pemilik'], true)) {
                     $redirectURL = '/owner';
-                } elseif ($role == 'penjualan') {
+                } elseif (in_array($userRole, ['penjualan', 'kasir', 'karyawan', 'staff'], true)) {
                     $redirectURL = '/karyawan/dashboard';
-                } elseif ($role == 'keuangan') {
+                } elseif (in_array($userRole, ['keuangan', 'akunting'], true)) {
                     $redirectURL = '/karyawan/keuangan/laporan';
-                } elseif ($role == 'inventaris') {
+                } elseif (in_array($userRole, ['inventaris', 'gudang'], true)) {
                     $redirectURL = '/karyawan/inventaris';
                 }
 
@@ -55,6 +91,6 @@ class AuthFilter implements FilterInterface
 
     public function after(RequestInterface $request, ResponseInterface $response, $arguments = null)
     {
-        
+        // Tidak ada tindakan pasca-request
     }
 }

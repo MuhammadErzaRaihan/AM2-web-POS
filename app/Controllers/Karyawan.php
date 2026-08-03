@@ -3,29 +3,40 @@
 namespace App\Controllers;
 
 use App\Controllers\BaseController;
-// Hapus semua 'use' Model, karena file ini tidak membutuhkannya lagi
 
 class Karyawan extends BaseController
 {
     /**
-     * Fungsi ini HANYA bertugas mengarahkan (me-redirect)
-     * user ke dashboard sesuai role mereka.
+     * Mengarahkan user ke dashboard/halaman utama sesuai role di session
      */
     public function dashboard()
     {
-        // [PERBAIKAN] Ambil role dan langsung ubah ke huruf kecil
+        // Ambil role dari session dan ubah ke huruf kecil
         $role = strtolower(session()->get('role') ?? '');
 
-        if ($role === 'penjualan') {
-            return redirect()->to('penjualan/dashboard');
-        } elseif ($role === 'keuangan') {
-            return redirect()->to('/karyawan/keuangan/dashboard');
-        } elseif ($role === 'inventaris') {
-            // Rute 'inventaris/dashboard' sudah ada di Routes.php
-            return redirect()->to('inventaris/dashboard');
-        } else {
-            // Default fallback jika role tidak dikenal
-            return redirect()->to('penjualan/dashboard');
+        switch ($role) {
+            // --- Role Owner / Pemilik / Admin ---
+            case 'owner':
+            case 'pemilik':
+            case 'superadmin':
+            case 'admin':
+                return redirect()->to('/owner/dashboard');
+
+            // --- Role Keuangan ---
+            case 'keuangan':
+                return redirect()->to('/karyawan/keuangan/dashboard');
+
+            // --- Role Inventaris ---
+            case 'inventaris':
+                return redirect()->to('/karyawan/inventaris');
+
+            // --- Role Penjualan / Kasir / Staf ---
+            case 'penjualan':
+            case 'kasir':
+            case 'staff':
+            case 'karyawan':
+            default:
+                return redirect()->to('/karyawan/input_penjualan');
         }
     }
 
